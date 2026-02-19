@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin – SkyView UAS</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body { background: #f0f4f9; }
+
+    /* ── Admin layout ── */
+    .admin-wrap { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem 4rem; }
+
+    .admin-grid { display: grid; grid-template-columns: 360px 1fr; gap: 1.5rem; align-items: start; }
+
+    .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(13,27,42,.1); padding: 1.75rem; }
+    .card h2 { font-size: 1.1rem; color: #0d1b2a; margin-bottom: 1.25rem; display: flex; align-items: center; gap: .5rem; }
+    .card h2 .badge { background: #0d1b2a; color: #e87722; border-radius: 50%; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; font-size: .85rem; flex-shrink: 0; }
+
+    /* ── Form elements ── */
+    .f-group { margin-bottom: 1rem; }
+    .f-group label { display: block; font-size: .82rem; font-weight: 700; color: #0d1b2a; margin-bottom: .3rem; }
+    .f-group input, .f-group textarea, .f-group select {
+      width: 100%; padding: .5rem .8rem; border: 1.5px solid #d1d9e0; border-radius: 8px;
+      font-size: .92rem; font-family: inherit; color: #1f2937; background: #fff;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .f-group input:focus, .f-group textarea:focus, .f-group select:focus {
+      outline: none; border-color: #2d7dd2; box-shadow: 0 0 0 3px rgba(45,125,210,.12);
+    }
+    .f-group textarea { resize: vertical; min-height: 64px; }
+
+    /* ── Upload drop zone ── */
+    .drop-zone {
+      border: 2px dashed #d1d9e0; border-radius: 10px; padding: 1.5rem;
+      text-align: center; cursor: pointer; transition: border-color .2s, background .2s;
+      background: #f8fafc; position: relative;
+    }
+    .drop-zone.drag-over { border-color: #2d7dd2; background: #eff6ff; }
+    .drop-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .drop-zone p { color: #6b7280; font-size: .9rem; pointer-events: none; }
+    .drop-zone .dz-icon { font-size: 2rem; margin-bottom: .4rem; }
+
+    /* ── Upload progress ── */
+    .upload-progress-wrap { margin-top: .75rem; display: none; }
+    .upload-progress-bar-bg { background: #e5e7eb; border-radius: 99px; height: 8px; overflow: hidden; }
+    .upload-progress-bar { background: #e87722; height: 100%; width: 0; border-radius: 99px; transition: width .1s; }
+    .upload-progress-label { font-size: .8rem; color: #6b7280; margin-top: .3rem; text-align: center; }
+
+    /* ── Projects table ── */
+    .projects-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .projects-header h2 { margin-bottom: 0; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th { background: #0d1b2a; color: rgba(255,255,255,.85); font-weight: 600; padding: .65rem 1rem; text-align: left; white-space: nowrap; }
+    th:first-child { border-radius: 8px 0 0 0; }
+    th:last-child  { border-radius: 0 8px 0 0; }
+    td { padding: .65rem 1rem; border-bottom: 1px solid #f0f4f9; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    .token-chip {
+      font-family: monospace; font-size: .8rem; background: #f0f4f9;
+      border: 1px solid #d1d9e0; border-radius: 6px; padding: .15rem .45rem;
+    }
+    .file-count { display: inline-block; background: #e87722; color: #fff; border-radius: 99px; padding: .1rem .55rem; font-size: .78rem; font-weight: 700; min-width: 24px; text-align: center; }
+
+    .action-row { display: flex; gap: .4rem; flex-wrap: wrap; }
+    .btn-sm { padding: .3rem .7rem; font-size: .78rem; border-radius: 6px; font-weight: 600; border: 1.5px solid transparent; cursor: pointer; transition: background .15s, color .15s; white-space: nowrap; }
+    .btn-sm.blue  { background: #2d7dd2; color: #fff; border-color: #2d7dd2; }
+    .btn-sm.blue:hover  { background: #1b4fa8; }
+    .btn-sm.green { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .btn-sm.green:hover { background: #15803d; }
+    .btn-sm.gray  { background: #f0f4f9; color: #0d1b2a; border-color: #d1d9e0; }
+    .btn-sm.gray:hover  { background: #e5e7eb; }
+    .btn-sm.red   { background: #fff; color: #dc2626; border-color: #dc2626; }
+    .btn-sm.red:hover   { background: #dc2626; color: #fff; }
+
+    /* ── Upload panel (appears below table row) ── */
+    .upload-panel { display: none; background: #eff6ff; border: 1.5px solid #2d7dd2; border-radius: 10px; padding: 1.25rem; margin-top: .5rem; }
+    .upload-panel.open { display: block; }
+    .upload-panel h3 { font-size: .95rem; color: #1b4fa8; margin-bottom: .75rem; }
+
+    /* ── File list inside expand ── */
+    .file-list { list-style: none; margin-top: .5rem; }
+    .file-item { display: flex; align-items: center; justify-content: space-between; padding: .4rem .6rem; border-radius: 6px; font-size: .85rem; gap: .5rem; }
+    .file-item:hover { background: #e5e7eb; }
+    .file-icon { font-size: 1.1rem; flex-shrink: 0; }
+    .file-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-size { color: #6b7280; font-size: .78rem; white-space: nowrap; }
+
+    /* ── Empty state ── */
+    .empty-state { text-align: center; padding: 3rem 1rem; color: #6b7280; }
+    .empty-state .icon { font-size: 3rem; margin-bottom: .5rem; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 999;
+      background: #0d1b2a; color: #fff; padding: .75rem 1.25rem;
+      border-radius: 10px; font-size: .9rem; box-shadow: 0 4px 20px rgba(0,0,0,.25);
+      transform: translateY(80px); opacity: 0; transition: transform .3s, opacity .3s;
+      max-width: 340px;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.success { border-left: 4px solid #16a34a; }
+    #toast.error   { border-left: 4px solid #dc2626; }
+
+    @media (max-width: 800px) {
+      .admin-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-icon">&#9992;</span>
+      <span class="logo-text">SkyView<strong>UAS</strong></span>
+    </a>
+    <nav class="main-nav">
+      <a href="index.html">&#8592; Public Site</a>
+      <a href="portal.html" target="_blank">Client Portal</a>
+      <span style="color:rgba(255,255,255,.4)">|</span>
+      <span style="color:rgba(255,255,255,.7);font-size:.85rem;">&#128274; Admin</span>
+    </nav>
+  </div>
+</header>
+
+<div class="admin-wrap">
+  <div style="margin-bottom:1.5rem;">
+    <h1 style="color:#0d1b2a;font-size:1.6rem;">File Delivery Dashboard</h1>
+    <p style="color:#6b7280;margin-top:.25rem;">Create a project, upload deliverables, then send the client their unique download link.</p>
+  </div>
+
+  <div class="admin-grid">
+
+    <!-- ── LEFT: Create Project ── -->
+    <div>
+      <div class="card">
+        <h2><span class="badge">+</span> Create New Project</h2>
+
+        <div class="f-group">
+          <label for="newClient">Client Name *</label>
+          <input id="newClient" type="text" placeholder="e.g., ABC Construction Co." />
+        </div>
+        <div class="f-group">
+          <label for="newProject">Project Name *</label>
+          <input id="newProject" type="text" placeholder="e.g., Main St Warehouse – Phase 2" />
+        </div>
+        <div class="f-group">
+          <label for="newNotes">Internal Notes</label>
+          <textarea id="newNotes" placeholder="Flight date, scope, any reminders…"></textarea>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" id="createBtn">
+          &#10133; Create Project &amp; Generate Link
+        </button>
+
+        <!-- Created result -->
+        <div id="createResult" style="display:none;margin-top:1rem;padding:1rem;background:#f0fdf4;border:1.5px solid #16a34a;border-radius:10px;">
+          <p style="font-size:.82rem;font-weight:700;color:#15803d;margin-bottom:.5rem;">&#10003; Project created!</p>
+          <p style="font-size:.82rem;color:#374151;margin-bottom:.4rem;"><strong>Client link:</strong></p>
+          <div style="display:flex;gap:.4rem;align-items:center;">
+            <input id="newLinkInput" readonly style="flex:1;font-size:.78rem;padding:.3rem .5rem;border:1px solid #d1d9e0;border-radius:6px;background:#fff;" />
+            <button class="btn-sm green" onclick="copyLink('newLinkInput')">Copy</button>
+          </div>
+          <p style="font-size:.78rem;color:#6b7280;margin-top:.4rem;">Token: <span id="newToken" style="font-family:monospace;"></span></p>
+        </div>
+      </div>
+
+      <!-- ── Tip card ── -->
+      <div class="card" style="margin-top:1.5rem;background:#fffbeb;border:1px solid #fbbf24;">
+        <h2 style="color:#92400e;font-size:.95rem;">&#128161; Tip: Large Files</h2>
+        <p style="font-size:.85rem;color:#78350f;line-height:1.5;">
+          Web upload works well for files up to <strong>~500 MB</strong>.<br>
+          For large 4K video or multi-GB point clouds, copy files directly into
+          <code style="background:#fef3c7;padding:.1rem .3rem;border-radius:4px;">deliveries/{token}/</code>
+          on the server — they'll appear automatically in the client's portal.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── RIGHT: Projects list ── -->
+    <div class="card" id="projectsCard">
+      <div class="projects-header">
+        <h2><span class="badge">&#128230;</span> Projects</h2>
+        <button class="btn-sm gray" onclick="loadProjects()">&#8635; Refresh</button>
+      </div>
+
+      <div class="table-wrap" id="projectsWrap">
+        <div class="empty-state">
+          <div class="icon">&#128230;</div>
+          <p>No projects yet. Create one to get started.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ─────────────────────────────────────────────────────
+   HELPERS
+───────────────────────────────────────────────────── */
+function fmt(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+function fileIcon(name) {
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  const map = {
+    jpg:'📷', jpeg:'📷', png:'📷', gif:'📷', webp:'📷', tif:'🗺️', tiff:'🗺️',
+    mp4:'🎬', mov:'🎬',
+    pdf:'📄',
+    zip:'📦', gz:'📦', tar:'📦',
+    csv:'📊', xlsx:'📊', xls:'📊',
+    kmz:'🌍', kml:'🌍',
+    las:'☁️', laz:'☁️',
+    obj:'🧊', ply:'🧊',
+    json:'📋',
+  };
+  return map[ext] || '📎';
+}
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent  = msg;
+  t.className    = `show ${type}`;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.className = ''; }, 3500);
+}
+
+function copyLink(inputId) {
+  const el = document.getElementById(inputId);
+  el.select();
+  navigator.clipboard.writeText(el.value).then(() => showToast('Link copied to clipboard!'));
+}
+
+function portalUrl(token) {
+  return `${location.origin}/portal.html?token=${token}`;
+}
+
+/* ─────────────────────────────────────────────────────
+   CREATE PROJECT
+───────────────────────────────────────────────────── */
+document.getElementById('createBtn').addEventListener('click', async () => {
+  const clientName  = document.getElementById('newClient').value.trim();
+  const projectName = document.getElementById('newProject').value.trim();
+  const notes       = document.getElementById('newNotes').value.trim();
+
+  if (!clientName || !projectName) { showToast('Client name and project name are required.', 'error'); return; }
+
+  const btn = document.getElementById('createBtn');
+  btn.disabled    = true;
+  btn.textContent = 'Creating…';
+
+  try {
+    const res  = await fetch('/api/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clientName, projectName, notes }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Server error');
+
+    document.getElementById('newLinkInput').value = portalUrl(data.token);
+    document.getElementById('newToken').textContent = data.token;
+    document.getElementById('createResult').style.display = 'block';
+
+    document.getElementById('newClient').value  = '';
+    document.getElementById('newProject').value = '';
+    document.getElementById('newNotes').value   = '';
+
+    showToast(`Project created for ${data.clientName}!`);
+    loadProjects();
+  } catch (err) {
+    showToast('Error: ' + err.message, 'error');
+  } finally {
+    btn.disabled    = false;
+    btn.textContent = '＋ Create Project & Generate Link';
+  }
+});
+
+/* ─────────────────────────────────────────────────────
+   LOAD & RENDER PROJECTS
+───────────────────────────────────────────────────── */
+async function loadProjects() {
+  const wrap = document.getElementById('projectsWrap');
+  try {
+    const res  = await fetch('/api/projects');
+    const list = await res.json();
+
+    if (!list.length) {
+      wrap.innerHTML = `<div class="empty-state"><div class="icon">📂</div><p>No projects yet. Create one to get started.</p></div>`;
+      return;
+    }
+
+    wrap.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Project</th>
+            <th>Files</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="projectsTbody"></tbody>
+      </table>
+      <div id="uploadPanels"></div>`;
+
+    const tbody  = document.getElementById('projectsTbody');
+    const panels = document.getElementById('uploadPanels');
+
+    list.forEach(proj => {
+      const date = proj.createdAt ? new Date(proj.createdAt).toLocaleDateString() : '—';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${esc(proj.clientName)}</strong></td>
+        <td>${esc(proj.projectName)}</td>
+        <td><span class="file-count">${proj.fileCount}</span></td>
+        <td style="color:#6b7280;white-space:nowrap;">${date}</td>
+        <td>
+          <div class="action-row">
+            <button class="btn-sm blue"  onclick="toggleUpload('${proj.token}')">&#8679; Upload</button>
+            <button class="btn-sm gray"  onclick="copyToClipboard('${portalUrl(proj.token)}')">&#128279; Copy Link</button>
+            <a class="btn-sm green" href="${portalUrl(proj.token)}" target="_blank">&#128065; Preview</a>
+            <button class="btn-sm red"   onclick="deleteProject('${proj.token}', '${esc(proj.clientName)}')">&#128465;</button>
+          </div>
+        </td>`;
+      tbody.appendChild(tr);
+
+      // Upload panel for this project
+      const div = document.createElement('div');
+      div.id        = `panel-${proj.token}`;
+      div.className = 'upload-panel';
+      div.innerHTML = `
+        <h3>&#8679; Upload files for <strong>${esc(proj.clientName)}</strong> — ${esc(proj.projectName)}</h3>
+        <div class="drop-zone" id="dz-${proj.token}">
+          <input type="file" multiple id="fi-${proj.token}" onchange="handleFiles('${proj.token}')" />
+          <div class="dz-icon">&#128228;</div>
+          <p>Drag &amp; drop files here or <strong>click to browse</strong></p>
+          <p style="font-size:.78rem;margin-top:.25rem;color:#9ca3af;">Photos, maps, PDFs, point clouds, video — any format</p>
+        </div>
+        <div class="upload-progress-wrap" id="prog-wrap-${proj.token}">
+          <div class="upload-progress-bar-bg"><div class="upload-progress-bar" id="prog-bar-${proj.token}"></div></div>
+          <p class="upload-progress-label" id="prog-label-${proj.token}">Uploading…</p>
+        </div>
+        <div id="file-list-${proj.token}" style="margin-top:1rem;"></div>`;
+      panels.appendChild(div);
+
+      // Wire drag-over styling
+      const dz = div.querySelector(`#dz-${proj.token}`);
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+      dz.addEventListener('drop', e => {
+        e.preventDefault(); dz.classList.remove('drag-over');
+        uploadFiles(proj.token, e.dataTransfer.files);
+      });
+
+      // Load existing files
+      loadFileList(proj.token);
+    });
+
+  } catch (err) {
+    wrap.innerHTML = `<div class="empty-state"><p style="color:#dc2626;">Could not load projects: ${esc(err.message)}</p></div>`;
+  }
+}
+
+function toggleUpload(token) {
+  const panel = document.getElementById(`panel-${token}`);
+  if (!panel) return;
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/* ─────────────────────────────────────────────────────
+   FILE UPLOAD  (with XHR for progress)
+───────────────────────────────────────────────────── */
+function handleFiles(token) {
+  const input = document.getElementById(`fi-${token}`);
+  uploadFiles(token, input.files);
+}
+
+function uploadFiles(token, fileList) {
+  if (!fileList || fileList.length === 0) return;
+
+  const fd = new FormData();
+  for (const f of fileList) fd.append('files', f, f.name);
+
+  const progWrap  = document.getElementById(`prog-wrap-${token}`);
+  const progBar   = document.getElementById(`prog-bar-${token}`);
+  const progLabel = document.getElementById(`prog-label-${token}`);
+
+  progWrap.style.display = 'block';
+  progBar.style.width    = '0%';
+  progLabel.textContent  = 'Uploading…';
+
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', `/api/upload/${token}`);
+
+  xhr.upload.addEventListener('progress', e => {
+    if (e.lengthComputable) {
+      const pct = Math.round((e.loaded / e.total) * 100);
+      progBar.style.width   = pct + '%';
+      progLabel.textContent = `${pct}%  –  ${fmt(e.loaded)} / ${fmt(e.total)}`;
+    }
+  });
+
+  xhr.addEventListener('load', () => {
+    progWrap.style.display = 'none';
+    try {
+      const resp = JSON.parse(xhr.responseText);
+      if (resp.ok) {
+        showToast(`Uploaded ${resp.saved.length} file(s) successfully!`);
+        loadFileList(token);
+        loadProjects(); // refresh file counts
+      } else {
+        showToast('Upload error: ' + (resp.error || 'Unknown'), 'error');
+      }
+    } catch { showToast('Upload failed.', 'error'); }
+  });
+
+  xhr.addEventListener('error', () => { progWrap.style.display = 'none'; showToast('Network error during upload.', 'error'); });
+  xhr.send(fd);
+}
+
+/* ─────────────────────────────────────────────────────
+   FILE LIST
+───────────────────────────────────────────────────── */
+async function loadFileList(token) {
+  const container = document.getElementById(`file-list-${token}`);
+  if (!container) return;
+  try {
+    const res  = await fetch(`/api/files/${token}`);
+    const data = await res.json();
+    if (!data.files || data.files.length === 0) {
+      container.innerHTML = '<p style="font-size:.82rem;color:#9ca3af;">No files yet.</p>';
+      return;
+    }
+    container.innerHTML = `<p style="font-size:.82rem;font-weight:700;color:#1b4fa8;margin-bottom:.4rem;">Current files (${data.files.length}):</p>
+      <ul class="file-list">${data.files.map(f => `
+        <li class="file-item">
+          <span class="file-icon">${fileIcon(f.name)}</span>
+          <span class="file-name">${esc(f.name)}</span>
+          <span class="file-size">${fmt(f.size)}</span>
+          <button class="btn-sm red" onclick="deleteFile('${token}', '${esc(f.name)}')">&#128465;</button>
+        </li>`).join('')}
+      </ul>`;
+  } catch { container.innerHTML = '<p style="font-size:.82rem;color:#dc2626;">Could not load files.</p>'; }
+}
+
+/* ─────────────────────────────────────────────────────
+   DELETE
+───────────────────────────────────────────────────── */
+async function deleteFile(token, filename) {
+  if (!confirm(`Delete "${filename}"?`)) return;
+  const res = await fetch(`/api/files/${token}/${encodeURIComponent(filename)}`, { method: 'DELETE' });
+  const d   = await res.json();
+  if (d.ok) { showToast('File deleted.'); loadFileList(token); loadProjects(); }
+  else showToast('Error: ' + d.error, 'error');
+}
+
+async function deleteProject(token, clientName) {
+  if (!confirm(`Delete entire project for "${clientName}"? This removes ALL files and cannot be undone.`)) return;
+  const res = await fetch(`/api/projects/${token}`, { method: 'DELETE' });
+  const d   = await res.json();
+  if (d.ok) { showToast('Project deleted.'); loadProjects(); }
+  else showToast('Error: ' + d.error, 'error');
+}
+
+/* ─────────────────────────────────────────────────────
+   UTILITY
+───────────────────────────────────────────────────── */
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(() => showToast('Link copied!'));
+}
+
+function esc(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Init
+loadProjects();
+</script>
+</body>
+</html>

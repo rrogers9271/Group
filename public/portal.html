@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Download Your Files – SkyView UAS</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body { background: #f0f4f9; }
+
+    /* ── Portal wrapper ── */
+    .portal-wrap { max-width: 720px; margin: 3rem auto; padding: 0 1.5rem 4rem; }
+
+    /* ── Token entry card ── */
+    .token-card {
+      background: #fff; border-radius: 14px; padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(13,27,42,.12); text-align: center;
+    }
+    .token-card .icon { font-size: 3rem; margin-bottom: .75rem; }
+    .token-card h2 { color: #0d1b2a; font-size: 1.5rem; margin-bottom: .5rem; }
+    .token-card p  { color: #6b7280; margin-bottom: 1.5rem; }
+
+    .token-input-row { display: flex; gap: .5rem; max-width: 420px; margin: 0 auto; }
+    .token-input-row input {
+      flex: 1; padding: .65rem 1rem; font-size: 1rem; font-family: monospace;
+      border: 1.5px solid #d1d9e0; border-radius: 8px; letter-spacing: .08em;
+      text-transform: lowercase; color: #1f2937;
+    }
+    .token-input-row input:focus { outline: none; border-color: #2d7dd2; box-shadow: 0 0 0 3px rgba(45,125,210,.15); }
+
+    /* ── File list card ── */
+    .files-card {
+      background: #fff; border-radius: 14px; padding: 2rem;
+      box-shadow: 0 4px 24px rgba(13,27,42,.12);
+    }
+    .files-header { border-bottom: 2px solid #f0f4f9; padding-bottom: 1rem; margin-bottom: 1.25rem; }
+    .files-header h2 { color: #0d1b2a; font-size: 1.25rem; margin-bottom: .2rem; }
+    .files-header p  { color: #6b7280; font-size: .9rem; }
+
+    /* ── Individual file rows ── */
+    .file-row {
+      display: flex; align-items: center; gap: 1rem; padding: .75rem;
+      border-radius: 10px; transition: background .15s;
+    }
+    .file-row:hover { background: #f8fafc; }
+    .file-row + .file-row { border-top: 1px solid #f0f4f9; }
+
+    .file-icon { font-size: 2rem; flex-shrink: 0; }
+    .file-info { flex: 1; min-width: 0; }
+    .file-info .fname { font-weight: 600; color: #1f2937; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-info .fmeta { font-size: .78rem; color: #9ca3af; margin-top: .1rem; }
+
+    .btn-download {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .5rem 1rem; background: #0d1b2a; color: #fff;
+      border-radius: 8px; font-size: .88rem; font-weight: 600;
+      text-decoration: none; white-space: nowrap; transition: background .15s;
+      flex-shrink: 0;
+    }
+    .btn-download:hover { background: #1b4fa8; text-decoration: none; color: #fff; }
+
+    /* ── Download all button ── */
+    .download-all-wrap { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 2px solid #f0f4f9; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; }
+
+    /* ── Error / loading states ── */
+    .status-box { text-align: center; padding: 2rem; }
+    .status-box .icon { font-size: 2.5rem; margin-bottom: .5rem; }
+    .status-box p { color: #6b7280; }
+    .status-box.error p { color: #dc2626; }
+
+    /* ── Spinner ── */
+    .spinner { display: inline-block; width: 28px; height: 28px; border: 3px solid #e5e7eb; border-top-color: #2d7dd2; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-icon">&#9992;</span>
+      <span class="logo-text">SkyView<strong>UAS</strong></span>
+    </a>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="intake.html">Request Services</a>
+    </nav>
+    <button class="nav-toggle" aria-label="Toggle navigation">&#9776;</button>
+  </div>
+</header>
+
+<!-- ── Token entry (shown when no token in URL) ── -->
+<div class="portal-wrap" id="tokenSection">
+  <div class="token-card">
+    <div class="icon">&#128230;</div>
+    <h2>Access Your Project Files</h2>
+    <p>Enter the access code that SkyView UAS sent you to download your deliverables.</p>
+    <div class="token-input-row">
+      <input type="text" id="tokenInput" placeholder="e.g. a3f8b2c1d4e5f6a7" maxlength="16"
+             onkeydown="if(event.key==='Enter') loadFiles()" autocomplete="off" spellcheck="false" />
+      <button class="btn btn-primary" onclick="loadFiles()">Access Files</button>
+    </div>
+    <p id="tokenError" style="color:#dc2626;font-size:.85rem;margin-top:.75rem;display:none;"></p>
+  </div>
+</div>
+
+<!-- ── Files section (shown after token loads) ── -->
+<div class="portal-wrap" id="filesSection" style="display:none;">
+  <div class="files-card">
+    <div class="files-header" id="filesHeader"></div>
+    <div id="filesList"></div>
+    <div class="download-all-wrap">
+      <p style="font-size:.82rem;color:#6b7280;">Files are available for download at any time while your project is active.</p>
+      <a href="intake.html" class="btn btn-outline">Request Another Project</a>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer" style="margin-top:3rem;">
+  <div class="container footer-inner">
+    <div class="footer-logo">
+      <span class="logo-icon">&#9992;</span>
+      <span class="logo-text">SkyView<strong>UAS</strong></span>
+    </div>
+    <p class="footer-tagline">Professional sUAS Services &bull; FAA Part 107 Certified &bull; Fully Insured</p>
+    <p class="footer-legal">&copy; <span id="footer-year"></span> SkyView UAS. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+/* ─────────────────────────────────────────────────────
+   HELPERS
+───────────────────────────────────────────────────── */
+function fmt(bytes) {
+  if (bytes < 1024)    return bytes + ' B';
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+  if (bytes < 1073741824) return (bytes / 1048576).toFixed(1) + ' MB';
+  return (bytes / 1073741824).toFixed(2) + ' GB';
+}
+
+function fileIcon(name) {
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  const map = {
+    jpg:'📷', jpeg:'📷', png:'📷', gif:'📷', webp:'📷',
+    tif:'🗺️', tiff:'🗺️',
+    mp4:'🎬', mov:'🎬',
+    pdf:'📄',
+    zip:'📦', gz:'📦', tar:'📦',
+    csv:'📊', xlsx:'📊', xls:'📊',
+    kmz:'🌍', kml:'🌍',
+    las:'☁️', laz:'☁️',
+    obj:'🧊', ply:'🧊',
+  };
+  return map[ext] || '📎';
+}
+
+function esc(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function formatDate(iso) {
+  try { return new Date(iso).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' }); }
+  catch { return iso; }
+}
+
+/* ─────────────────────────────────────────────────────
+   LOAD FILES
+───────────────────────────────────────────────────── */
+async function loadFiles(tokenOverride) {
+  const tokenInput = document.getElementById('tokenInput');
+  const token      = (tokenOverride || tokenInput.value || '').trim().toLowerCase();
+  const errEl      = document.getElementById('tokenError');
+
+  errEl.style.display = 'none';
+
+  if (!token || token.length < 8) {
+    errEl.textContent    = 'Please enter a valid access code (at least 8 characters).';
+    errEl.style.display  = 'block';
+    return;
+  }
+
+  // Show loading
+  document.getElementById('tokenSection').style.display = 'block';
+  tokenInput.value = token;
+
+  const filesList   = document.getElementById('filesList');
+  const filesHeader = document.getElementById('filesHeader');
+  filesList.innerHTML   = '<div class="status-box"><div class="spinner"></div></div>';
+  filesHeader.innerHTML = '';
+
+  try {
+    const res  = await fetch(`/api/files/${encodeURIComponent(token)}`);
+    const data = await res.json();
+
+    if (!res.ok) {
+      errEl.textContent   = data.error === 'Project not found'
+        ? 'Access code not found. Please check and try again.'
+        : 'Error: ' + data.error;
+      errEl.style.display = 'block';
+      filesList.innerHTML = '';
+      return;
+    }
+
+    // Switch views
+    document.getElementById('tokenSection').style.display = 'none';
+    const sec = document.getElementById('filesSection');
+    sec.style.display = 'block';
+    sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Update URL without reloading
+    history.replaceState(null, '', `?token=${token}`);
+
+    // Render header
+    filesHeader.innerHTML = `
+      <h2>&#9992; ${esc(data.projectName || 'Your Project')}</h2>
+      <p>Prepared for <strong>${esc(data.clientName || 'you')}</strong> by SkyView UAS
+         &bull; ${data.files.length} file${data.files.length !== 1 ? 's' : ''} ready</p>`;
+
+    // Render files
+    if (!data.files.length) {
+      filesList.innerHTML = `<div class="status-box"><div class="icon">📂</div><p>No files have been uploaded yet.<br>Check back soon or contact SkyView UAS.</p></div>`;
+      return;
+    }
+
+    filesList.innerHTML = data.files.map(f => `
+      <div class="file-row">
+        <div class="file-icon">${fileIcon(f.name)}</div>
+        <div class="file-info">
+          <div class="fname">${esc(f.name)}</div>
+          <div class="fmeta">${fmt(f.size)} &bull; ${formatDate(f.modified)}</div>
+        </div>
+        <a class="btn-download" href="/download/${encodeURIComponent(token)}/${encodeURIComponent(f.name)}">
+          &#8659; Download
+        </a>
+      </div>`).join('');
+
+  } catch (err) {
+    filesList.innerHTML = `<div class="status-box error"><div class="icon">⚠️</div><p>Could not connect to server.<br>${esc(err.message)}</p></div>`;
+  }
+}
+
+/* ─────────────────────────────────────────────────────
+   AUTO-LOAD FROM URL PARAM
+───────────────────────────────────────────────────── */
+const urlToken = new URLSearchParams(location.search).get('token');
+if (urlToken) {
+  document.getElementById('tokenInput').value = urlToken;
+  loadFiles(urlToken);
+}
+</script>
+</body>
+</html>

@@ -1,4 +1,6 @@
 submissions/
+deliveries/
 node_modules/
 *.log
 .DS_Store
+skyview.config.json
