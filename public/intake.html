@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Intake – SkyView UAS</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="intake-page">
+
+<!-- ===== HEADER ===== -->
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-icon">&#9992;</span>
+      <span class="logo-text">SkyView<strong>UAS</strong></span>
+    </a>
+    <nav class="main-nav">
+      <a href="index.html#services">Services</a>
+      <a href="index.html#process">How It Works</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+    <button class="nav-toggle" aria-label="Toggle navigation">&#9776;</button>
+  </div>
+</header>
+
+<!-- ===== INTAKE HERO ===== -->
+<div class="intake-hero">
+  <div class="container">
+    <h1>Client Project Intake</h1>
+    <p>Complete the form below so we can prepare an accurate quote and mission plan. All sections with <span class="req-star">*</span> are required. Save a copy at any time using the buttons at the bottom.</p>
+    <!-- Progress bar -->
+    <div class="progress-wrap">
+      <div class="progress-bar" id="formProgress"></div>
+    </div>
+    <p class="progress-label" id="progressLabel">Section 1 of 9</p>
+  </div>
+</div>
+
+<!-- ===== FORM ===== -->
+<div class="container intake-container">
+  <form id="intakeForm" novalidate>
+
+    <!-- ============================
+         SECTION 1 – CLIENT INFO
+         ============================ -->
+    <div class="form-section active" data-section="1">
+      <div class="section-title-row">
+        <span class="section-badge">1</span>
+        <h2>Client &amp; Project Information</h2>
+      </div>
+
+      <div class="field-grid two-col">
+        <div class="field-group">
+          <label for="clientName">Client Name / Organization <span class="req-star">*</span></label>
+          <input type="text" id="clientName" name="clientName" required placeholder="Company or individual name" />
+        </div>
+        <div class="field-group">
+          <label for="billingAddress">Billing Address <span class="req-star">*</span></label>
+          <input type="text" id="billingAddress" name="billingAddress" required placeholder="Street, City, State, ZIP" />
+        </div>
+        <div class="field-group">
+          <label for="contactName">Primary Contact Name <span class="req-star">*</span></label>
+          <input type="text" id="contactName" name="contactName" required placeholder="Full name" />
+        </div>
+        <div class="field-group">
+          <label for="contactPhone">Primary Contact Phone <span class="req-star">*</span></label>
+          <input type="tel" id="contactPhone" name="contactPhone" required placeholder="(555) 000-0000" />
+        </div>
+        <div class="field-group">
+          <label for="contactEmail">Primary Contact Email <span class="req-star">*</span></label>
+          <input type="email" id="contactEmail" name="contactEmail" required placeholder="email@example.com" />
+        </div>
+        <div class="field-group">
+          <label for="projectName">Project Name / ID</label>
+          <input type="text" id="projectName" name="projectName" placeholder="e.g., Main St Warehouse Phase 2" />
+        </div>
+        <div class="field-group">
+          <label for="siteAddress">Project Site Address <span class="req-star">*</span></label>
+          <input type="text" id="siteAddress" name="siteAddress" required placeholder="Street, City, State, ZIP" />
+        </div>
+        <div class="field-group">
+          <label for="gpsCoords">GPS Coordinates / Map Pin</label>
+          <input type="text" id="gpsCoords" name="gpsCoords" placeholder="e.g., 36.1699° N, 115.1398° W" />
+        </div>
+        <div class="field-group">
+          <label for="siteType">Type of Site <span class="req-star">*</span></label>
+          <select id="siteType" name="siteType" required>
+            <option value="">-- Select --</option>
+            <option>Residential</option>
+            <option>Commercial</option>
+            <option>Industrial</option>
+            <option>Utility</option>
+            <option>Agricultural</option>
+            <option>Infrastructure</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="projectDates">Requested Project Date(s) <span class="req-star">*</span></label>
+          <input type="text" id="projectDates" name="projectDates" required placeholder="e.g., March 15–16 or ASAP" />
+        </div>
+        <div class="field-group full-col">
+          <label for="timeConstraints">Time Constraints (work hours, noise limits, curfews)</label>
+          <textarea id="timeConstraints" name="timeConstraints" rows="2" placeholder="e.g., Site open 7am–5pm weekdays; HOA quiet hours after 8pm"></textarea>
+        </div>
+      </div>
+
+      <div class="section-nav">
+        <span></span>
+        <button type="button" class="btn btn-primary next-btn" data-next="2">Next: Scope of Work &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ============================
+         SECTION 2 – SCOPE / DELIVERABLES
+         ============================ -->
+    <div class="form-section" data-section="2">
+      <div class="section-title-row">
+        <span class="section-badge">2</span>
+        <h2>Scope of Work &amp; Deliverables</h2>
+      </div>
+
+      <h3 class="sub-heading">Capture Types (check all that apply) <span class="req-star">*</span></h3>
+      <div class="check-grid">
+        <label class="check-label"><input type="checkbox" name="captureTypes" value="Standard photos (oblique)" /> Standard photos (oblique)</label>
+        <label class="check-label"><input type="checkbox" name="captureTypes" value="Nadir photos (for mapping)" /> Nadir photos (for mapping)</label>
+        <label class="check-label"><input type="checkbox" name="captureTypes" value="Video – 1080p" /> Video – 1080p</label>
+        <label class="check-label"><input type="checkbox" name="captureTypes" value="Video – 4K" /> Video – 4K</label>
+        <label class="check-label"><input type="checkbox" name="captureTypes" value="2D orthomosaic / site map" /> 2D orthomosaic / site map</label>
+        <label class="check-label"><input type="checkbox" name="captureTypes" value="3D model – structure" /> 3D model – structure</label>
+        <label class="check-label"><input type="checkbox" name="captureTypes" value="3D model – terrain" /> 3D model – terrain</label>
+        <label class="check-label"><input type="checkbox" name="captureTypes" value="Photogrammetry / measurements" /> Photogrammetry / measurements</label>
+        <label class="check-label"><input type="checkbox" name="captureTypes" value="Utility inspection" /> Utility inspection</label>
+        <label class="check-label"><input type="checkbox" name="captureTypes" value="Thermal imaging" /> Thermal imaging</label>
+        <label class="check-label"><input type="checkbox" name="captureTypes" value="Progress documentation" /> Progress documentation</label>
+        <label class="check-label"><input type="checkbox" name="captureTypes" value="Marketing / cinematic footage" /> Marketing / cinematic footage</label>
+        <label class="check-label"><input type="checkbox" name="captureTypes" value="360° panoramas" /> 360° panoramas</label>
+      </div>
+
+      <div class="field-grid two-col" style="margin-top:1.5rem;">
+        <div class="field-group full-col">
+          <label for="thermalPurpose">If Thermal Imaging – describe purpose</label>
+          <input type="text" id="thermalPurpose" name="thermalPurpose" placeholder="e.g., Solar panel hotspot detection, roof moisture scan" />
+        </div>
+
+        <div class="field-group">
+          <label for="gsdQuality">Ground Sampling Distance / Quality Level</label>
+          <select id="gsdQuality" name="gsdQuality">
+            <option value="">-- Select or leave blank --</option>
+            <option>Basic (visual reference only)</option>
+            <option>Standard (general documentation)</option>
+            <option>High (detailed inspection / analysis)</option>
+            <option>Custom GSD – specify below</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="gsdCustom">Custom GSD (cm/pixel, if known)</label>
+          <input type="text" id="gsdCustom" name="gsdCustom" placeholder="e.g., 2 cm/px" />
+        </div>
+
+        <div class="field-group full-col">
+          <label for="coverageArea">Coverage Area (description, dimensions, or acreage) <span class="req-star">*</span></label>
+          <textarea id="coverageArea" name="coverageArea" rows="2" required placeholder="e.g., 5-acre parcel, entire building footprint, 300-ft transmission line corridor"></textarea>
+        </div>
+
+        <div class="field-group full-col">
+          <label for="featuresOfInterest">Specific Structures / Features of Interest</label>
+          <textarea id="featuresOfInterest" name="featuresOfInterest" rows="2" placeholder="e.g., North roof section, transformer yard, retaining wall, HVAC units"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label for="measurementAccuracy">Required Measurement Accuracy</label>
+          <select id="measurementAccuracy" name="measurementAccuracy">
+            <option value="">-- Select --</option>
+            <option>Rough visual / not required</option>
+            <option>Approximate (+/- 1 ft)</option>
+            <option>Engineering-grade (RTK/PPK GCPs)</option>
+          </select>
+        </div>
+
+        <div class="field-group full-col">
+          <label for="noFlyAreas">No-Fly / No-Capture Areas</label>
+          <textarea id="noFlyAreas" name="noFlyAreas" rows="2" placeholder="e.g., Neighboring residential lots to the east, client's private residence on north end"></textarea>
+        </div>
+      </div>
+
+      <h3 class="sub-heading" style="margin-top:1.5rem;">Visit Frequency</h3>
+      <div class="field-grid two-col">
+        <div class="field-group">
+          <label for="numVisits">Number of Visits</label>
+          <input type="number" id="numVisits" name="numVisits" min="1" placeholder="e.g., 1" />
+        </div>
+        <div class="field-group">
+          <label for="visitDuration">Estimated Duration per Visit (hours)</label>
+          <input type="number" id="visitDuration" name="visitDuration" min="0.5" step="0.5" placeholder="e.g., 2" />
+        </div>
+        <div class="field-group full-col">
+          <label>Frequency</label>
+          <div class="radio-row">
+            <label class="radio-label"><input type="radio" name="frequency" value="One-time" /> One-time</label>
+            <label class="radio-label"><input type="radio" name="frequency" value="Weekly" /> Weekly</label>
+            <label class="radio-label"><input type="radio" name="frequency" value="Bi-weekly" /> Bi-weekly</label>
+            <label class="radio-label"><input type="radio" name="frequency" value="Monthly" /> Monthly</label>
+            <label class="radio-label"><input type="radio" name="frequency" value="Milestone-based" /> Milestone-based</label>
+          </div>
+        </div>
+        <div class="field-group full-col">
+          <label for="milestones">Milestone Details (if milestone-based)</label>
+          <input type="text" id="milestones" name="milestones" placeholder="e.g., Foundation, Framing, Topping out, Substantial completion" />
+        </div>
+      </div>
+
+      <div class="section-nav">
+        <button type="button" class="btn btn-outline prev-btn" data-prev="1">&#8592; Back</button>
+        <button type="button" class="btn btn-primary next-btn" data-next="3">Next: Site Contacts &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ============================
+         SECTION 3 – SITE CONTACTS & PERMISSIONS
+         ============================ -->
+    <div class="form-section" data-section="3">
+      <div class="section-title-row">
+        <span class="section-badge">3</span>
+        <h2>Site Contacts &amp; Permissions</h2>
+      </div>
+
+      <h3 class="sub-heading">Site Contacts</h3>
+      <div class="field-grid two-col">
+        <div class="field-group">
+          <label for="propertyOwnerName">Property Owner Name</label>
+          <input type="text" id="propertyOwnerName" name="propertyOwnerName" placeholder="Full name" />
+        </div>
+        <div class="field-group">
+          <label for="propertyOwnerContact">Property Owner Phone / Email</label>
+          <input type="text" id="propertyOwnerContact" name="propertyOwnerContact" placeholder="Phone or email" />
+        </div>
+        <div class="field-group">
+          <label for="hoaName">HOA Name (if applicable)</label>
+          <input type="text" id="hoaName" name="hoaName" placeholder="Association name" />
+        </div>
+        <div class="field-group">
+          <label for="hoaContact">HOA Contact (name, phone, email)</label>
+          <input type="text" id="hoaContact" name="hoaContact" placeholder="Contact details" />
+        </div>
+        <div class="field-group">
+          <label for="siteSupervisor">Site Supervisor / GC Contact</label>
+          <input type="text" id="siteSupervisor" name="siteSupervisor" placeholder="Name, phone" />
+        </div>
+        <div class="field-group">
+          <label for="onSiteEscort">On-Site Escort (if required)</label>
+          <input type="text" id="onSiteEscort" name="onSiteEscort" placeholder="Name, phone" />
+        </div>
+        <div class="field-group full-col">
+          <label for="emergencyContact">Emergency Contact (24/7) <span class="req-star">*</span></label>
+          <input type="text" id="emergencyContact" name="emergencyContact" required placeholder="Name and phone number" />
+        </div>
+      </div>
+
+      <h3 class="sub-heading" style="margin-top:1.5rem;">Permissions &amp; Access</h3>
+      <div class="yn-grid">
+        <div class="yn-row">
+          <span>Written property access permission obtained?</span>
+          <div class="yn-options">
+            <label class="radio-label"><input type="radio" name="accessPermission" value="Yes" /> Yes</label>
+            <label class="radio-label"><input type="radio" name="accessPermission" value="No" /> No</label>
+          </div>
+        </div>
+        <div class="yn-row">
+          <span>HOA approval required?</span>
+          <div class="yn-options">
+            <label class="radio-label"><input type="radio" name="hoaApproval" value="Yes" /> Yes</label>
+            <label class="radio-label"><input type="radio" name="hoaApproval" value="No" /> No</label>
+          </div>
+        </div>
+        <div class="yn-row">
+          <span>Facility safety / orientation required?</span>
+          <div class="yn-options">
+            <label class="radio-label"><input type="radio" name="safetyOrientation" value="Yes" /> Yes</label>
+            <label class="radio-label"><input type="radio" name="safetyOrientation" value="No" /> No</label>
+          </div>
+        </div>
+        <div class="yn-row">
+          <span>Staging area for takeoff / landing identified?</span>
+          <div class="yn-options">
+            <label class="radio-label"><input type="radio" name="stagingArea" value="Yes" /> Yes</label>
+            <label class="radio-label"><input type="radio" name="stagingArea" value="No" /> No</label>
+            <label class="radio-label"><input type="radio" name="stagingArea" value="TBD" /> TBD</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-grid two-col" style="margin-top:1rem;">
+        <div class="field-group">
+          <label for="safetyOrientationDetails">Safety Orientation Details / Est. Time</label>
+          <input type="text" id="safetyOrientationDetails" name="safetyOrientationDetails" placeholder="e.g., 1-hour OSHA 10 required, schedule with PM" />
+        </div>
+        <div class="field-group">
+          <label for="gateAccess">Gate / Key / Code Access Info</label>
+          <input type="text" id="gateAccess" name="gateAccess" placeholder="e.g., Gate code #1234, contact Bob for key" />
+        </div>
+        <div class="field-group full-col">
+          <label for="parkingInstructions">Parking Instructions / Restrictions</label>
+          <textarea id="parkingInstructions" name="parkingInstructions" rows="2" placeholder="e.g., Visitor lot on west side, no street parking after 9am"></textarea>
+        </div>
+      </div>
+
+      <div class="section-nav">
+        <button type="button" class="btn btn-outline prev-btn" data-prev="2">&#8592; Back</button>
+        <button type="button" class="btn btn-primary next-btn" data-next="4">Next: Airspace &amp; Safety &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ============================
+         SECTION 4 – AIRSPACE & SAFETY
+         ============================ -->
+    <div class="form-section" data-section="4">
+      <div class="section-title-row">
+        <span class="section-badge">4</span>
+        <h2>Airspace, Safety &amp; Constraints</h2>
+      </div>
+
+      <div class="field-grid two-col">
+        <div class="field-group">
+          <label for="airspaceClass">Airspace Class at Site (if known)</label>
+          <select id="airspaceClass" name="airspaceClass">
+            <option value="">-- Unknown --</option>
+            <option>Class A</option>
+            <option>Class B</option>
+            <option>Class C</option>
+            <option>Class D</option>
+            <option>Class E</option>
+            <option>Class G (uncontrolled)</option>
+          </select>
+        </div>
+        <div class="field-group"></div>
+
+        <div class="yn-col">
+          <div class="yn-row">
+            <span>Within controlled airspace / near airport?</span>
+            <div class="yn-options">
+              <label class="radio-label"><input type="radio" name="nearAirport" value="Yes" /> Yes</label>
+              <label class="radio-label"><input type="radio" name="nearAirport" value="No" /> No</label>
+              <label class="radio-label"><input type="radio" name="nearAirport" value="Unknown" /> Unknown</label>
+            </div>
+          </div>
+          <div class="yn-row">
+            <span>Airspace authorization (LAANC / FAA Waiver) needed?</span>
+            <div class="yn-options">
+              <label class="radio-label"><input type="radio" name="airspaceAuth" value="Yes" /> Yes</label>
+              <label class="radio-label"><input type="radio" name="airspaceAuth" value="No" /> No</label>
+              <label class="radio-label"><input type="radio" name="airspaceAuth" value="Unknown" /> Unknown</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="sub-heading" style="margin-top:1.5rem;">Nearby Hazards (check all that apply)</h3>
+      <div class="check-grid">
+        <label class="check-label"><input type="checkbox" name="hazards" value="Power lines" /> Power lines</label>
+        <label class="check-label"><input type="checkbox" name="hazards" value="Towers / antennas" /> Towers / antennas</label>
+        <label class="check-label"><input type="checkbox" name="hazards" value="Trees / vegetation" /> Trees / vegetation</label>
+        <label class="check-label"><input type="checkbox" name="hazards" value="Roads / traffic" /> Roads / traffic</label>
+        <label class="check-label"><input type="checkbox" name="hazards" value="Railroad" /> Railroad</label>
+        <label class="check-label"><input type="checkbox" name="hazards" value="Water / boats" /> Water / boats</label>
+        <label class="check-label"><input type="checkbox" name="hazards" value="Sensitive facility nearby" /> Sensitive facility (school, hospital, prison)</label>
+        <label class="check-label"><input type="checkbox" name="hazards" value="Other" /> Other</label>
+      </div>
+
+      <div class="field-group" style="margin-top:1rem;">
+        <label for="hazardsOther">Other Hazard Details</label>
+        <input type="text" id="hazardsOther" name="hazardsOther" placeholder="Describe additional hazards" />
+      </div>
+
+      <h3 class="sub-heading" style="margin-top:1.5rem;">Expected People on Site During Flight</h3>
+      <div class="radio-row">
+        <label class="radio-label"><input type="radio" name="peopleOnSite" value="None / minimal" /> None / minimal</label>
+        <label class="radio-label"><input type="radio" name="peopleOnSite" value="Construction crew" /> Construction crew</label>
+        <label class="radio-label"><input type="radio" name="peopleOnSite" value="Public / customers" /> Public / customers</label>
+        <label class="radio-label"><input type="radio" name="peopleOnSite" value="Event crowd" /> Event crowd</label>
+      </div>
+
+      <div class="yn-grid" style="margin-top:1rem;">
+        <div class="yn-row">
+          <span>Restrictions on overflight of people / vehicles discussed with client?</span>
+          <div class="yn-options">
+            <label class="radio-label"><input type="radio" name="overflightRestrictions" value="Yes" /> Yes</label>
+            <label class="radio-label"><input type="radio" name="overflightRestrictions" value="No" /> No</label>
+            <label class="radio-label"><input type="radio" name="overflightRestrictions" value="N/A" /> N/A</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group" style="margin-top:1rem;">
+        <label for="noiseRestrictions">Noise / Time-of-Day Restrictions</label>
+        <textarea id="noiseRestrictions" name="noiseRestrictions" rows="2" placeholder="e.g., Quiet hours 8pm–7am per HOA, no Sunday operations per local ordinance"></textarea>
+      </div>
+
+      <div class="section-nav">
+        <button type="button" class="btn btn-outline prev-btn" data-prev="3">&#8592; Back</button>
+        <button type="button" class="btn btn-primary next-btn" data-next="5">Next: Deliverables &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ============================
+         SECTION 5 – DELIVERABLES & DELIVERY
+         ============================ -->
+    <div class="form-section" data-section="5">
+      <div class="section-title-row">
+        <span class="section-badge">5</span>
+        <h2>Deliverables &amp; Delivery Method</h2>
+      </div>
+
+      <h3 class="sub-heading">File Formats</h3>
+      <div class="format-section">
+        <p class="format-label">Photos:</p>
+        <div class="check-row">
+          <label class="check-label"><input type="checkbox" name="photoFormats" value="JPEG" /> JPEG</label>
+          <label class="check-label"><input type="checkbox" name="photoFormats" value="TIFF" /> TIFF</label>
+          <label class="check-label"><input type="checkbox" name="photoFormats" value="RAW" /> RAW</label>
+        </div>
+      </div>
+      <div class="format-section">
+        <p class="format-label">Video:</p>
+        <div class="check-row">
+          <label class="check-label"><input type="checkbox" name="videoFormats" value="MP4" /> MP4</label>
+          <label class="check-label"><input type="checkbox" name="videoFormats" value="MOV" /> MOV</label>
+        </div>
+      </div>
+      <div class="format-section">
+        <p class="format-label">2D Outputs:</p>
+        <div class="check-row">
+          <label class="check-label"><input type="checkbox" name="output2d" value="GeoTIFF" /> GeoTIFF</label>
+          <label class="check-label"><input type="checkbox" name="output2d" value="PNG/JPEG" /> PNG/JPEG</label>
+          <label class="check-label"><input type="checkbox" name="output2d" value="PDF map" /> PDF map</label>
+          <label class="check-label"><input type="checkbox" name="output2d" value="KMZ/KML" /> KMZ/KML</label>
+          <label class="check-label"><input type="checkbox" name="output2d" value="SHP (Shapefile)" /> SHP (Shapefile)</label>
+        </div>
+      </div>
+      <div class="format-section">
+        <p class="format-label">3D Outputs:</p>
+        <div class="check-row">
+          <label class="check-label"><input type="checkbox" name="output3d" value="OBJ" /> OBJ</label>
+          <label class="check-label"><input type="checkbox" name="output3d" value="LAS/LAZ" /> LAS/LAZ</label>
+          <label class="check-label"><input type="checkbox" name="output3d" value="PLY" /> PLY</label>
+          <label class="check-label"><input type="checkbox" name="output3d" value="Web viewer (hosted)" /> Web viewer (hosted)</label>
+        </div>
+      </div>
+      <div class="format-section">
+        <p class="format-label">Reports:</p>
+        <div class="check-row">
+          <label class="check-label"><input type="checkbox" name="reports" value="PDF inspection report" /> PDF inspection report</label>
+          <label class="check-label"><input type="checkbox" name="reports" value="Annotated images" /> Annotated images</label>
+          <label class="check-label"><input type="checkbox" name="reports" value="CSV measurements" /> CSV measurements</label>
+        </div>
+      </div>
+
+      <h3 class="sub-heading" style="margin-top:1.5rem;">Delivery Method</h3>
+      <div class="check-grid">
+        <label class="check-label"><input type="checkbox" name="deliveryMethod" value="Email (download link)" /> Email download link</label>
+        <label class="check-label"><input type="checkbox" name="deliveryMethod" value="Cloud storage (SharePoint/OneDrive/Drive)" /> Client's cloud storage</label>
+        <label class="check-label"><input type="checkbox" name="deliveryMethod" value="FTP / SFTP" /> FTP / SFTP</label>
+        <label class="check-label"><input type="checkbox" name="deliveryMethod" value="Physical media (USB/HDD)" /> Physical media (USB / HDD)</label>
+        <label class="check-label"><input type="checkbox" name="deliveryMethod" value="Web viewer / hosted portal" /> Web viewer / hosted portal</label>
+      </div>
+
+      <div class="field-group" style="margin-top:1rem;">
+        <label for="deliveryDetails">Delivery Details (account info, folder path, etc.)</label>
+        <textarea id="deliveryDetails" name="deliveryDetails" rows="2" placeholder="e.g., Upload to client's SharePoint: contoso.sharepoint.com/sites/ProjectDocs/Drone"></textarea>
+      </div>
+
+      <div class="yn-grid" style="margin-top:1rem;">
+        <div class="yn-row">
+          <span>Data retention policy explained to client?</span>
+          <div class="yn-options">
+            <label class="radio-label"><input type="radio" name="dataRetention" value="Yes" /> Yes</label>
+            <label class="radio-label"><input type="radio" name="dataRetention" value="No" /> No</label>
+          </div>
+        </div>
+        <div class="yn-row">
+          <span>NDA / confidentiality requirements?</span>
+          <div class="yn-options">
+            <label class="radio-label"><input type="radio" name="ndaRequired" value="Yes" /> Yes</label>
+            <label class="radio-label"><input type="radio" name="ndaRequired" value="No" /> No</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-nav">
+        <button type="button" class="btn btn-outline prev-btn" data-prev="4">&#8592; Back</button>
+        <button type="button" class="btn btn-primary next-btn" data-next="6">Next: Payment &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ============================
+         SECTION 6 – PAYMENT & ADMIN
+         ============================ -->
+    <div class="form-section" data-section="6">
+      <div class="section-title-row">
+        <span class="section-badge">6</span>
+        <h2>Payment &amp; Administrative</h2>
+      </div>
+
+      <div class="field-grid two-col">
+        <div class="field-group">
+          <label for="flatFeePerVisit">Flat Fee per Visit ($)</label>
+          <input type="number" id="flatFeePerVisit" name="flatFeePerVisit" min="0" step="0.01" placeholder="0.00" />
+        </div>
+        <div class="field-group">
+          <label for="packageTotal">Package Total ($)</label>
+          <input type="number" id="packageTotal" name="packageTotal" min="0" step="0.01" placeholder="0.00" />
+        </div>
+        <div class="field-group">
+          <label for="hourlyRate">Hourly Rate ($/hr)</label>
+          <input type="number" id="hourlyRate" name="hourlyRate" min="0" step="0.01" placeholder="0.00" />
+        </div>
+      </div>
+
+      <h3 class="sub-heading" style="margin-top:1.5rem;">Payment Method</h3>
+      <div class="check-grid">
+        <label class="check-label"><input type="checkbox" name="paymentMethod" value="Credit card" /> Credit card</label>
+        <label class="check-label"><input type="checkbox" name="paymentMethod" value="ACH / bank transfer" /> ACH / bank transfer</label>
+        <label class="check-label"><input type="checkbox" name="paymentMethod" value="Check" /> Check</label>
+        <label class="check-label"><input type="checkbox" name="paymentMethod" value="Online payment link" /> Online payment link</label>
+        <label class="check-label"><input type="checkbox" name="paymentMethod" value="Other" /> Other</label>
+      </div>
+
+      <div class="field-grid two-col" style="margin-top:1rem;">
+        <div class="field-group">
+          <label for="billingContact">Billing Contact (if different from primary)</label>
+          <input type="text" id="billingContact" name="billingContact" placeholder="Name, email, phone" />
+        </div>
+        <div class="field-group">
+          <label for="poNumber">Purchase Order (PO) Number</label>
+          <input type="text" id="poNumber" name="poNumber" placeholder="PO-XXXXXX" />
+        </div>
+      </div>
+
+      <div class="yn-grid" style="margin-top:1rem;">
+        <div class="yn-row">
+          <span>Vendor registration needed?</span>
+          <div class="yn-options">
+            <label class="radio-label"><input type="radio" name="vendorReg" value="Yes" /> Yes</label>
+            <label class="radio-label"><input type="radio" name="vendorReg" value="No" /> No</label>
+          </div>
+        </div>
+        <div class="yn-row">
+          <span>W-9 or other tax forms needed?</span>
+          <div class="yn-options">
+            <label class="radio-label"><input type="radio" name="taxForms" value="Yes" /> Yes</label>
+            <label class="radio-label"><input type="radio" name="taxForms" value="No" /> No</label>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="sub-heading" style="margin-top:1.5rem;">Payment Terms</h3>
+      <div class="radio-row">
+        <label class="radio-label"><input type="radio" name="paymentTerms" value="On delivery" /> On delivery</label>
+        <label class="radio-label"><input type="radio" name="paymentTerms" value="Net 15" /> Net 15</label>
+        <label class="radio-label"><input type="radio" name="paymentTerms" value="Net 30" /> Net 30</label>
+        <label class="radio-label"><input type="radio" name="paymentTerms" value="Deposit required" /> Deposit required</label>
+      </div>
+      <div class="field-group" style="margin-top:0.75rem;">
+        <label for="depositAmount">Deposit Amount / Percentage</label>
+        <input type="text" id="depositAmount" name="depositAmount" placeholder="e.g., 50% or $500" />
+      </div>
+
+      <div class="section-nav">
+        <button type="button" class="btn btn-outline prev-btn" data-prev="5">&#8592; Back</button>
+        <button type="button" class="btn btn-primary next-btn" data-next="7">Next: Insurance &amp; Legal &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ============================
+         SECTION 7 – INSURANCE & LEGAL
+         ============================ -->
+    <div class="form-section" data-section="7">
+      <div class="section-title-row">
+        <span class="section-badge">7</span>
+        <h2>Insurance &amp; Legal</h2>
+      </div>
+
+      <h3 class="sub-heading">Your Insurance (for Client Records)</h3>
+      <div class="field-grid two-col">
+        <div class="field-group">
+          <label for="glCarrier">General Liability Carrier</label>
+          <input type="text" id="glCarrier" name="glCarrier" placeholder="Insurance company name" />
+        </div>
+        <div class="field-group">
+          <label for="glPolicy">GL Policy Number</label>
+          <input type="text" id="glPolicy" name="glPolicy" placeholder="Policy #" />
+        </div>
+        <div class="field-group">
+          <label for="glLimit">GL Coverage Limit</label>
+          <input type="text" id="glLimit" name="glLimit" placeholder="e.g., $1,000,000 per occurrence" />
+        </div>
+        <div class="field-group">
+          <label for="uasCarrier">Aviation / UAS Liability Carrier</label>
+          <input type="text" id="uasCarrier" name="uasCarrier" placeholder="Insurance company name" />
+        </div>
+        <div class="field-group">
+          <label for="uasPolicy">UAS Policy Number</label>
+          <input type="text" id="uasPolicy" name="uasPolicy" placeholder="Policy #" />
+        </div>
+        <div class="field-group">
+          <label for="uasLimit">UAS Coverage Limit</label>
+          <input type="text" id="uasLimit" name="uasLimit" placeholder="e.g., $1,000,000 hull + liability" />
+        </div>
+      </div>
+
+      <div class="yn-grid" style="margin-top:1rem;">
+        <div class="yn-row">
+          <span>Additional insured certificate required by client?</span>
+          <div class="yn-options">
+            <label class="radio-label"><input type="radio" name="additionalInsured" value="Yes" /> Yes</label>
+            <label class="radio-label"><input type="radio" name="additionalInsured" value="No" /> No</label>
+          </div>
+        </div>
+        <div class="yn-row">
+          <span>Waiver of subrogation / special wording requested?</span>
+          <div class="yn-options">
+            <label class="radio-label"><input type="radio" name="waiverSubrogation" value="Yes" /> Yes</label>
+            <label class="radio-label"><input type="radio" name="waiverSubrogation" value="No" /> No</label>
+          </div>
+        </div>
+        <div class="yn-row">
+          <span>Signed services agreement / SOW on file?</span>
+          <div class="yn-options">
+            <label class="radio-label"><input type="radio" name="signedAgreement" value="Yes" /> Yes</label>
+            <label class="radio-label"><input type="radio" name="signedAgreement" value="No" /> No</label>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="sub-heading" style="margin-top:1.5rem;">Contract Terms Addressed</h3>
+      <div class="check-grid">
+        <label class="check-label"><input type="checkbox" name="contractTerms" value="Weather delays & rescheduling" /> Weather delays &amp; rescheduling</label>
+        <label class="check-label"><input type="checkbox" name="contractTerms" value="Cancellations & fees" /> Cancellations &amp; fees</label>
+        <label class="check-label"><input type="checkbox" name="contractTerms" value="Data ownership & usage rights" /> Data ownership &amp; usage rights</label>
+        <label class="check-label"><input type="checkbox" name="contractTerms" value="Safety & compliance authority" /> Safety &amp; compliance authority (pilot's right to abort)</label>
+        <label class="check-label"><input type="checkbox" name="contractTerms" value="Privacy / neighbor complaints" /> Privacy / neighbor complaints protocol</label>
+      </div>
+
+      <div class="section-nav">
+        <button type="button" class="btn btn-outline prev-btn" data-prev="6">&#8592; Back</button>
+        <button type="button" class="btn btn-primary next-btn" data-next="8">Next: Technical Details &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ============================
+         SECTION 8 – TECHNICAL & OPERATIONAL
+         ============================ -->
+    <div class="form-section" data-section="8">
+      <div class="section-title-row">
+        <span class="section-badge">8</span>
+        <h2>Technical &amp; Operational Details</h2>
+      </div>
+
+      <div class="field-grid two-col">
+        <div class="field-group">
+          <label for="picName">Part 107 Pilot in Command – Name</label>
+          <input type="text" id="picName" name="picName" placeholder="Full legal name" />
+        </div>
+        <div class="field-group">
+          <label for="picCert">Part 107 Certificate Number</label>
+          <input type="text" id="picCert" name="picCert" placeholder="FAA cert number" />
+        </div>
+        <div class="field-group">
+          <label for="picExpiry">Certificate Expiration Date</label>
+          <input type="date" id="picExpiry" name="picExpiry" />
+        </div>
+        <div class="field-group">
+          <div class="yn-row" style="margin-top:1.7rem;">
+            <span>Visual observer(s) needed?</span>
+            <div class="yn-options">
+              <label class="radio-label"><input type="radio" name="visualObserver" value="Yes" /> Yes</label>
+              <label class="radio-label"><input type="radio" name="visualObserver" value="No" /> No</label>
+            </div>
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="uasMake">UAS Platform – Make &amp; Model</label>
+          <input type="text" id="uasMake" name="uasMake" placeholder="e.g., DJI Matrice 350 RTK" />
+        </div>
+        <div class="field-group">
+          <label for="uasReg">UAS FAA Registration ID</label>
+          <input type="text" id="uasReg" name="uasReg" placeholder="FA3XXXXXXX" />
+        </div>
+        <div class="field-group full-col">
+          <div class="yn-row">
+            <span>Redundancy / backup aircraft available?</span>
+            <div class="yn-options">
+              <label class="radio-label"><input type="radio" name="backupAircraft" value="Yes" /> Yes</label>
+              <label class="radio-label"><input type="radio" name="backupAircraft" value="No" /> No</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="sub-heading" style="margin-top:1.5rem;">Special Equipment</h3>
+      <div class="check-grid">
+        <label class="check-label"><input type="checkbox" name="specialEquip" value="Telephoto lens" /> Telephoto lens</label>
+        <label class="check-label"><input type="checkbox" name="specialEquip" value="Wide-angle lens" /> Wide-angle lens</label>
+        <label class="check-label"><input type="checkbox" name="specialEquip" value="Thermal camera" /> Thermal camera</label>
+        <label class="check-label"><input type="checkbox" name="specialEquip" value="RTK/PPK" /> RTK / PPK for survey-grade accuracy</label>
+        <label class="check-label"><input type="checkbox" name="specialEquip" value="Multispectral sensor" /> Multispectral sensor</label>
+        <label class="check-label"><input type="checkbox" name="specialEquip" value="LiDAR" /> LiDAR</label>
+      </div>
+
+      <h3 class="sub-heading" style="margin-top:1.5rem;">Required Environmental Conditions</h3>
+      <div class="field-grid two-col">
+        <div class="field-group">
+          <label for="maxWind">Max Wind Speed (knots)</label>
+          <input type="number" id="maxWind" name="maxWind" min="0" max="40" placeholder="e.g., 20" />
+        </div>
+        <div class="field-group">
+          <label for="minVisibility">Minimum Visibility (miles)</label>
+          <input type="number" id="minVisibility" name="minVisibility" min="0" step="0.5" placeholder="e.g., 3" />
+        </div>
+        <div class="field-group full-col">
+          <label for="weatherNotes">Additional Weather / Environmental Notes</label>
+          <textarea id="weatherNotes" name="weatherNotes" rows="2" placeholder="e.g., No operations in fog, rain, or snow; prefer morning flights to avoid afternoon wind gusts"></textarea>
+        </div>
+      </div>
+
+      <div class="section-nav">
+        <button type="button" class="btn btn-outline prev-btn" data-prev="7">&#8592; Back</button>
+        <button type="button" class="btn btn-primary next-btn" data-next="9">Next: Client Objectives &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ============================
+         SECTION 9 – CLIENT OBJECTIVES
+         ============================ -->
+    <div class="form-section" data-section="9">
+      <div class="section-title-row">
+        <span class="section-badge">9</span>
+        <h2>Client Objectives &amp; Constraints</h2>
+      </div>
+
+      <div class="field-grid one-col">
+        <div class="field-group">
+          <label for="primaryGoal">Primary Goal of This Project <span class="req-star">*</span></label>
+          <textarea id="primaryGoal" name="primaryGoal" rows="3" required placeholder="What decision or action will this data support? e.g., 'Assess roof damage for insurance claim' or 'Create 3D model for architect's BIM workflow'"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="specificQuestions">Specific Questions the Client Wants Answered</label>
+          <textarea id="specificQuestions" name="specificQuestions" rows="3" placeholder="e.g., 'Is there hail damage on the north slope?' 'How much cut/fill is needed for the pad?' 'Are any panels underperforming?'"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="hardDeadlines">Hard Deadlines <span class="req-star">*</span></label>
+          <textarea id="hardDeadlines" name="hardDeadlines" rows="2" required placeholder="e.g., 'Inspection report needed by April 30 for city permit review' or 'Listing goes live May 1 — photos needed by April 28'"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="mustNotCapture">Anything That Must NOT Be Captured</label>
+          <textarea id="mustNotCapture" name="mustNotCapture" rows="2" placeholder="e.g., Neighboring yard, owner's private residence on north end, competitor signage"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="otherStakeholders">Other Stakeholders Who Will Use the Data</label>
+          <textarea id="otherStakeholders" name="otherStakeholders" rows="2" placeholder="e.g., Structural engineer (XYZ Engineering), insurer (Acme Insurance), project architect, lender"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="additionalNotes">Additional Notes / Special Requirements</label>
+          <textarea id="additionalNotes" name="additionalNotes" rows="3" placeholder="Anything else we should know before quoting or planning this project?"></textarea>
+        </div>
+      </div>
+
+      <!-- SIGNATURE ROW -->
+      <div class="sig-block">
+        <div class="field-grid two-col">
+          <div class="field-group">
+            <label for="sigName">Submitter Name <span class="req-star">*</span></label>
+            <input type="text" id="sigName" name="sigName" required placeholder="Full name" />
+          </div>
+          <div class="field-group">
+            <label for="sigTitle">Title / Role</label>
+            <input type="text" id="sigTitle" name="sigTitle" placeholder="e.g., Project Manager" />
+          </div>
+          <div class="field-group">
+            <label for="sigDate">Date <span class="req-star">*</span></label>
+            <input type="date" id="sigDate" name="sigDate" required />
+          </div>
+        </div>
+        <p class="sig-note">By submitting this form you confirm the information provided is accurate to the best of your knowledge and authorize SkyView UAS to contact you regarding this project.</p>
+      </div>
+
+      <div class="section-nav">
+        <button type="button" class="btn btn-outline prev-btn" data-prev="8">&#8592; Back</button>
+        <button type="submit" class="btn btn-success btn-lg">&#10003; Submit Intake Form</button>
+      </div>
+    </div>
+
+    <!-- ===== SUCCESS MESSAGE ===== -->
+    <div class="success-panel" id="successPanel" style="display:none;">
+      <div class="success-icon">&#10003;</div>
+      <h2>Intake Submitted Successfully!</h2>
+      <p>Thank you. We have received your project intake and will review the details and respond within one business day.</p>
+      <div class="success-actions">
+        <button type="button" class="btn btn-outline" onclick="window.print()">&#128438; Print / Save PDF</button>
+        <button type="button" class="btn btn-outline" id="downloadJsonBtn">&#8659; Download as JSON</button>
+        <a href="index.html" class="btn btn-primary">Back to Home</a>
+      </div>
+    </div>
+
+  </form>
+</div>
+
+<!-- PRINT ONLY: summary will be injected here by JS -->
+<div id="printSummary" class="print-only"></div>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-logo">
+      <span class="logo-icon">&#9992;</span>
+      <span class="logo-text">SkyView<strong>UAS</strong></span>
+    </div>
+    <p class="footer-legal">&copy; <span id="footer-year"></span> SkyView UAS. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script src="js/intake.js"></script>
+</body>
+</html>
