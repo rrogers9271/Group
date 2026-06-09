@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AM Pricing Engine</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">&#9650;</div>
+  <div>
+    <h1>Additive Manufacturing Pricing Engine</h1>
+    <p>Material &bull; Machine &bull; Labor &bull; Amortization &bull; Maintenance</p>
+  </div>
+</header>
+
+<nav>
+  <button class="active" data-tab="machines">&#9881; Machines</button>
+  <button data-tab="quote">&#43; New Quote</button>
+  <button data-tab="maintenance">&#128295; Maintenance Log</button>
+  <button data-tab="history">&#128203; Quote History</button>
+</nav>
+
+<main>
+
+  <!-- ══════════════════ MACHINES TAB ══════════════════ -->
+  <div id="tab-machines" class="tab-panel active">
+    <div class="section-header">
+      <h2>Machines</h2>
+      <button class="btn btn-orange" onclick="App.openMachineModal()">&#43; Add Machine</button>
+    </div>
+
+    <div class="alert alert-info">
+      <span>&#9432;</span>
+      <span>Configure your machines here. The amortization rate is computed from purchase price and expected lifespan. Maintenance rate is auto-calculated from your maintenance log once entries exist.</span>
+    </div>
+
+    <div id="machine-grid" class="machine-grid">
+      <div class="empty-state">
+        <div class="empty-icon">&#128736;</div>
+        <p>No machines configured yet.<br>Add a machine to start creating quotes.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ NEW QUOTE TAB ══════════════════ -->
+  <div id="tab-quote" class="tab-panel">
+    <div class="section-header">
+      <h2>New Quote</h2>
+      <div class="btn-group">
+        <button class="btn btn-ghost btn-sm" onclick="App.clearQuoteForm()">&#10005; Clear</button>
+        <button class="btn btn-ghost btn-sm" onclick="window.print()">&#128424; Print</button>
+      </div>
+    </div>
+
+    <div id="no-machine-alert" class="alert alert-warning hidden">
+      <span>&#9888;</span>
+      <span>No machines configured. <a href="#" onclick="App.switchTab('machines')">Add a machine</a> first to enable full cost calculations.</span>
+    </div>
+
+    <div class="quote-layout">
+
+      <!-- LEFT: Inputs -->
+      <div>
+
+        <!-- Job Details -->
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title"><span class="icon">&#128196;</span> Job Details</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Job Name</label>
+              <input type="text" id="q-job-name" placeholder="e.g. Bracket Assembly v2" oninput="App.liveCalc()">
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="q-date" oninput="App.liveCalc()">
+            </div>
+          </div>
+          <div class="form-group mb-0">
+            <label>Machine</label>
+            <select id="q-machine" onchange="App.onMachineSelect()">
+              <option value="">— Select a machine —</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Materials -->
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title"><span class="icon">&#9679;</span> Materials</div>
+
+          <!-- Primary -->
+          <div class="material-block">
+            <div class="material-block-title">Primary / Build Material</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Material Type</label>
+                <select id="q-mat-preset" onchange="App.onPrimaryMatPreset()">
+                  <option value="">— Select preset —</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Custom Name (optional)</label>
+                <input type="text" id="q-mat-name" placeholder="e.g. PLA Black" oninput="App.liveCalc()">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Material Cost</label>
+                <div class="input-with-unit">
+                  <input type="number" id="q-mat-cost" min="0" step="0.001" placeholder="0.000" oninput="App.liveCalc()">
+                  <select id="q-mat-cost-unit" class="unit-select" onchange="App.liveCalc()">
+                    <option value="per_g">$ / g</option>
+                    <option value="per_kg" selected>$ / kg</option>
+                    <option value="per_mL">$ / mL</option>
+                    <option value="per_L">$ / L</option>
+                    <option value="per_lb">$ / lb</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Quantity Used</label>
+                <div class="input-with-unit">
+                  <input type="number" id="q-mat-qty" min="0" step="0.1" placeholder="0" oninput="App.liveCalc()">
+                  <span class="unit-label" id="q-mat-qty-unit">g</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Support toggle -->
+          <label class="toggle-support" style="margin-bottom:8px">
+            <span class="toggle-switch">
+              <input type="checkbox" id="q-support-enabled" onchange="App.onSupportToggle()">
+              <span class="toggle-track"></span>
+              <span class="toggle-thumb"></span>
+            </span>
+            Include support material
+          </label>
+
+          <!-- Support block -->
+          <div id="support-block" class="material-block hidden">
+            <div class="material-block-title" style="color:#8b5cf6">Support Material</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Support Type</label>
+                <select id="q-sup-preset" onchange="App.onSupportPreset()">
+                  <option value="">— Select preset —</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Custom Name (optional)</label>
+                <input type="text" id="q-sup-name" placeholder="e.g. PVA White" oninput="App.liveCalc()">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Support Material Cost</label>
+                <div class="input-with-unit">
+                  <input type="number" id="q-sup-cost" min="0" step="0.001" placeholder="0.000" oninput="App.liveCalc()">
+                  <select id="q-sup-cost-unit" class="unit-select" onchange="App.liveCalc()">
+                    <option value="per_g">$ / g</option>
+                    <option value="per_kg" selected>$ / kg</option>
+                    <option value="per_mL">$ / mL</option>
+                    <option value="per_L">$ / L</option>
+                    <option value="per_lb">$ / lb</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Support Quantity</label>
+                <div class="input-with-unit">
+                  <input type="number" id="q-sup-qty" min="0" step="0.1" placeholder="0" oninput="App.liveCalc()">
+                  <span class="unit-label" id="q-sup-qty-unit">g</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Time -->
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title"><span class="icon">&#9201;</span> Time</div>
+          <div class="form-row-3">
+            <div class="form-group">
+              <label>Machine Run Time</label>
+              <div class="input-with-unit">
+                <input type="number" id="q-run-time" min="0" step="0.1" placeholder="0.0" oninput="App.liveCalc()">
+                <span class="unit-label">hrs</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Setup Time</label>
+              <div class="input-with-unit">
+                <input type="number" id="q-setup-time" min="0" step="0.1" placeholder="0.0" oninput="App.liveCalc()">
+                <span class="unit-label">hrs</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Post-Processing Time</label>
+              <div class="input-with-unit">
+                <input type="number" id="q-post-time" min="0" step="0.1" placeholder="0.0" oninput="App.liveCalc()">
+                <span class="unit-label">hrs</span>
+              </div>
+            </div>
+          </div>
+          <div id="q-operator-rate-note" class="text-sm text-muted mt-8"></div>
+        </div>
+
+        <!-- Additional Costs -->
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title"><span class="icon">&#128176;</span> Additional Costs</div>
+          <div class="form-row-3">
+            <div class="form-group">
+              <label>Electricity Rate</label>
+              <div class="input-with-unit">
+                <input type="number" id="q-elec-rate" min="0" step="0.001" value="0.12" oninput="App.liveCalc()">
+                <span class="unit-label">$/kWh</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Shipping Cost</label>
+              <div class="input-with-unit">
+                <input type="number" id="q-shipping" min="0" step="0.01" placeholder="0.00" oninput="App.liveCalc()">
+                <span class="unit-label">$</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Misc / Consumables</label>
+              <div class="input-with-unit">
+                <input type="number" id="q-misc" min="0" step="0.01" placeholder="0.00" oninput="App.liveCalc()">
+                <span class="unit-label">$</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pricing / Markup -->
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title"><span class="icon">&#128200;</span> Pricing Strategy</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Overhead %</label>
+              <div class="input-with-unit">
+                <input type="number" id="q-overhead" min="0" max="100" step="0.5" value="15" oninput="App.liveCalc()">
+                <span class="unit-label">%</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Profit Margin %</label>
+              <div class="input-with-unit">
+                <input type="number" id="q-margin" min="0" max="99" step="0.5" value="25" oninput="App.liveCalc()">
+                <span class="unit-label">%</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-group mb-0">
+            <label>Internal Notes</label>
+            <textarea id="q-notes" rows="2" placeholder="Customer, file name, revision, etc." style="resize:vertical"></textarea>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-orange" onclick="App.saveQuote()">&#128190; Save Quote</button>
+          <button class="btn btn-ghost" onclick="App.printQuote()">&#128424; Print / Export</button>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Live Breakdown -->
+      <div>
+        <div class="breakdown-panel" id="breakdown-panel">
+          <div class="breakdown-header">&#9998; Live Cost Breakdown</div>
+          <div class="breakdown-body">
+
+            <div class="cost-bars" id="cost-bars"></div>
+            <hr class="breakdown-divider">
+
+            <div class="breakdown-row">
+              <span class="breakdown-label">Primary Material</span>
+              <span class="breakdown-value" id="bd-mat-primary">$0.00</span>
+            </div>
+            <div class="breakdown-row" id="bd-support-row" style="display:none">
+              <span class="breakdown-label">Support Material</span>
+              <span class="breakdown-value" id="bd-mat-support">$0.00</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">Machine (Amortization)</span>
+              <span class="breakdown-value" id="bd-amort">$0.00</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label sub">&#8627; per hour</span>
+              <span class="breakdown-value sub" id="bd-amort-hr">$0.0000/hr</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">Maintenance Allocation</span>
+              <span class="breakdown-value" id="bd-maint">$0.00</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label sub">&#8627; per hour</span>
+              <span class="breakdown-value sub" id="bd-maint-hr">$0.0000/hr</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">Energy Cost</span>
+              <span class="breakdown-value" id="bd-energy">$0.00</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">Setup Labor</span>
+              <span class="breakdown-value" id="bd-labor-setup">$0.00</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">Post-Process Labor</span>
+              <span class="breakdown-value" id="bd-labor-post">$0.00</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">Shipping</span>
+              <span class="breakdown-value" id="bd-shipping">$0.00</span>
+            </div>
+            <div class="breakdown-row" id="bd-misc-row">
+              <span class="breakdown-label">Misc / Consumables</span>
+              <span class="breakdown-value" id="bd-misc">$0.00</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">Overhead (<span id="bd-overhead-pct">15</span>%)</span>
+              <span class="breakdown-value" id="bd-overhead">$0.00</span>
+            </div>
+            <hr class="breakdown-divider">
+            <div class="total-row">
+              <span>Total Cost</span>
+              <span id="bd-total-cost">$0.00</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">Profit (<span id="bd-margin-pct">25</span>%)</span>
+              <span class="breakdown-value text-green" id="bd-profit">$0.00</span>
+            </div>
+
+            <div class="price-row">
+              <div>
+                <div class="price-label">Quoted Price</div>
+                <div class="price-sub" id="bd-margin-actual"></div>
+              </div>
+              <div style="text-align:right">
+                <div class="price-amount" id="bd-selling-price">$0.00</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Machine Rate Info -->
+        <div class="card mt-16" id="machine-rate-card" style="display:none">
+          <div class="card-title"><span class="icon">&#9881;</span> Machine Rates</div>
+          <div id="machine-rate-info"></div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════ MAINTENANCE TAB ══════════════════ -->
+  <div id="tab-maintenance" class="tab-panel">
+    <div class="section-header">
+      <h2>Maintenance Log</h2>
+    </div>
+
+    <div class="two-col" style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-title"><span class="icon">&#9881;</span> Select Machine</div>
+        <div class="form-group mb-0">
+          <label>Machine</label>
+          <select id="maint-machine-select" onchange="App.onMaintMachineSelect()">
+            <option value="">— Select a machine —</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card" id="maint-hours-card" style="display:none">
+        <div class="card-title"><span class="icon">&#9201;</span> Update Machine Hours</div>
+        <div class="form-group mb-0">
+          <label>Current Hours Used</label>
+          <div class="input-with-unit" style="max-width:200px">
+            <input type="number" id="maint-hours-used" min="0" step="0.1" placeholder="0.0" oninput="App.updateMachineHours()">
+            <span class="unit-label">hrs</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div id="maint-stats" class="stats-grid hidden"></div>
+
+    <!-- Add Log Entry -->
+    <div class="card" id="maint-log-form" style="display:none; margin-bottom:20px">
+      <div class="card-title"><span class="icon">&#43;</span> Log Maintenance Event</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="maint-date">
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="maint-category">
+            <option value="Scheduled">Scheduled PM</option>
+            <option value="Unscheduled">Unscheduled Repair</option>
+            <option value="Consumable">Consumable Replacement</option>
+            <option value="Upgrade">Upgrade / Modification</option>
+            <option value="Inspection">Inspection</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text" id="maint-desc" placeholder="e.g. Nozzle replacement, bed calibration, lubrication...">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Cost</label>
+          <div class="input-with-unit">
+            <input type="number" id="maint-cost" min="0" step="0.01" placeholder="0.00">
+            <span class="unit-label">$</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Machine Hours at Event</label>
+          <div class="input-with-unit">
+            <input type="number" id="maint-hours-at" min="0" step="0.1" placeholder="0.0">
+            <span class="unit-label">hrs</span>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-orange" onclick="App.addMaintenanceEntry()">&#43; Add Entry</button>
+    </div>
+
+    <!-- Log Table -->
+    <div class="card" id="maint-log-table-card" style="display:none">
+      <div class="card-title"><span class="icon">&#128203;</span> Maintenance History</div>
+      <div id="maint-log-table-wrap" style="overflow-x:auto">
+        <table class="data-table" id="maint-log-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Mach. Hours</th>
+              <th class="text-right">Cost</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="maint-log-tbody"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" class="fw-700">Total</td>
+              <td class="text-right fw-700" id="maint-total"></td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════ HISTORY TAB ══════════════════ -->
+  <div id="tab-history" class="tab-panel">
+    <div class="section-header">
+      <h2>Quote History</h2>
+      <button class="btn btn-ghost btn-sm" onclick="App.clearHistory()" id="clear-history-btn" style="display:none">&#128465; Clear All</button>
+    </div>
+    <div id="quote-history-list">
+      <div class="empty-state">
+        <div class="empty-icon">&#128203;</div>
+        <p>No quotes saved yet.<br>Create and save a quote to see it here.</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ══════════════════ MACHINE MODAL ══════════════════ -->
+<div id="machine-modal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="machine-modal-title">Add Machine</h3>
+      <button class="modal-close" onclick="App.closeMachineModal()">&times;</button>
+    </div>
+
+    <input type="hidden" id="m-id">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Machine Name *</label>
+        <input type="text" id="m-name" placeholder="e.g. Bambu X1C #1">
+      </div>
+      <div class="form-group">
+        <label>Technology *</label>
+        <select id="m-type" onchange="App.onMachineTypeChange()">
+          <option value="FDM">FDM (Fused Deposition Modeling)</option>
+          <option value="SLA">SLA / MSLA (Resin)</option>
+          <option value="SLS">SLS (Selective Laser Sintering)</option>
+          <option value="Metal">Metal AM (SLM / DMLS)</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card-title" style="margin-top:8px"><span class="icon">&#128176;</span> Acquisition Cost</div>
+    <div class="form-row-3">
+      <div class="form-group">
+        <label>Purchase Price ($)</label>
+        <input type="number" id="m-purchase" min="0" step="1" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>Installation Cost ($)</label>
+        <input type="number" id="m-install" min="0" step="1" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>Residual Value ($)</label>
+        <input type="number" id="m-residual" min="0" step="1" placeholder="0">
+      </div>
+    </div>
+
+    <div class="card-title"><span class="icon">&#9201;</span> Lifespan & Usage</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Expected Lifespan (hours) *</label>
+        <input type="number" id="m-lifespan" min="1" step="100" placeholder="20000">
+      </div>
+      <div class="form-group">
+        <label>Current Hours Used</label>
+        <input type="number" id="m-hours-used" min="0" step="0.1" placeholder="0">
+      </div>
+    </div>
+
+    <div class="card-title"><span class="icon">&#128200;</span> Operating Costs</div>
+    <div class="form-row-3">
+      <div class="form-group">
+        <label>Power Draw (kW)</label>
+        <input type="number" id="m-power" min="0" step="0.01" placeholder="0.35">
+      </div>
+      <div class="form-group">
+        <label>Operator Rate ($/hr)</label>
+        <input type="number" id="m-op-rate" min="0" step="0.5" placeholder="25.00">
+      </div>
+      <div class="form-group">
+        <label>Annual Op. Hours (est.)</label>
+        <input type="number" id="m-annual-hrs" min="1" step="100" placeholder="2000">
+      </div>
+    </div>
+
+    <div class="card-title"><span class="icon">&#128295;</span> Maintenance Budget (used when no log data)</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Annual Maintenance Budget ($)</label>
+        <input type="number" id="m-maint-budget" min="0" step="10" placeholder="500">
+      </div>
+      <div class="form-group">
+        <label id="m-amort-preview-label" style="color:var(--blue)">Calculated Amortization Rate</label>
+        <div id="m-amort-preview" class="text-sm" style="padding:8px 0; font-variant-numeric:tabular-nums; color:var(--orange); font-weight:700; font-size:15px">—</div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="App.closeMachineModal()">Cancel</button>
+      <button class="btn btn-orange" onclick="App.saveMachine()">&#10003; Save Machine</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/pricing-engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
