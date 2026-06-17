@@ -21,6 +21,7 @@
   <button data-tab="quote">&#43; New Quote</button>
   <button data-tab="maintenance">&#128295; Maintenance Log</button>
   <button data-tab="history">&#128203; Quote History</button>
+  <button data-tab="delivery">&#128666; Delivery Sheets</button>
 </nav>
 
 <main>
@@ -462,6 +463,20 @@
 
   </div>
 
+  <!-- ══════════════════ DELIVERY TAB ══════════════════ -->
+  <div id="tab-delivery" class="tab-panel">
+    <div class="section-header">
+      <h2>Delivery Sheets</h2>
+      <button class="btn btn-orange" onclick="App.openDeliverySheetModal()">&#43; New Delivery Sheet</button>
+    </div>
+    <div id="delivery-sheets-list">
+      <div class="empty-state">
+        <div class="empty-icon">&#128666;</div>
+        <p>No delivery sheets yet.<br>Create a sheet from a saved quote or enter details manually.</p>
+      </div>
+    </div>
+  </div>
+
   <!-- ══════════════════ HISTORY TAB ══════════════════ -->
   <div id="tab-history" class="tab-panel">
     <div class="section-header">
@@ -564,6 +579,92 @@
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="App.closeMachineModal()">Cancel</button>
       <button class="btn btn-orange" onclick="App.saveMachine()">&#10003; Save Machine</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ DELIVERY SHEET MODAL ══════════════════ -->
+<div id="delivery-sheet-modal" class="modal-overlay">
+  <div class="modal" style="max-width:740px">
+    <div class="modal-header">
+      <h3>New Delivery Sheet</h3>
+      <button class="modal-close" onclick="App.closeDeliverySheetModal()">&times;</button>
+    </div>
+
+    <div class="form-group">
+      <label>Link to Saved Quote (optional — auto-fills job name &amp; order value)</label>
+      <select id="ds-quote-link" onchange="App.onDeliveryQuoteLink()">
+        <option value="">— Standalone / no quote —</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Job / Project Name *</label>
+        <input type="text" id="ds-job-name" placeholder="e.g. Bracket Assembly v2">
+      </div>
+      <div class="form-group">
+        <label>PO / Reference Number</label>
+        <input type="text" id="ds-po-number" placeholder="e.g. PO-2024-001">
+      </div>
+    </div>
+
+    <div class="card-title" style="margin-top:4px"><span class="icon">&#128100;</span> Customer Information</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Customer Name</label>
+        <input type="text" id="ds-customer-name" placeholder="Contact name">
+      </div>
+      <div class="form-group">
+        <label>Company</label>
+        <input type="text" id="ds-company" placeholder="Company name">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="ds-email" placeholder="customer@example.com">
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="text" id="ds-phone" placeholder="+1 (555) 000-0000">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Shipping Address</label>
+      <textarea id="ds-address" rows="2" placeholder="Street, City, State, ZIP" style="resize:vertical"></textarea>
+    </div>
+
+    <div class="card-title"><span class="icon">&#128203;</span> Order Summary</div>
+    <div class="form-row-3">
+      <div class="form-group">
+        <label>Total Quantity</label>
+        <input type="number" id="ds-total-qty" min="0" step="1" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>Unit</label>
+        <select id="ds-qty-unit">
+          <option value="pcs">pcs</option>
+          <option value="sets">sets</option>
+          <option value="kg">kg</option>
+          <option value="units">units</option>
+          <option value="assemblies">assemblies</option>
+          <option value="lots">lots</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Total Order Value ($)</label>
+        <input type="number" id="ds-total-value" min="0" step="0.01" placeholder="0.00">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Notes / Special Instructions</label>
+      <textarea id="ds-notes" rows="2" placeholder="Packaging requirements, handling instructions, etc." style="resize:vertical"></textarea>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="App.closeDeliverySheetModal()">Cancel</button>
+      <button class="btn btn-orange" onclick="App.saveDeliverySheet()">&#10003; Create Sheet</button>
     </div>
   </div>
 </div>
