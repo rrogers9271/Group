@@ -151,7 +151,7 @@ const PricingEngine = (() => {
     const profit       = sellingPrice - totalCost;
 
     return {
-      primaryMaterialCost,
+      primaryMaterialCost: primaryMatCost,
       supportMaterialCost: supportMatCost,
       totalMaterialCost,
       amortizationCost,
