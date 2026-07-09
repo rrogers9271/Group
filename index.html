@@ -9,10 +9,27 @@
 <body>
 
 <header>
-  <div class="logo-icon">&#9650;</div>
-  <div>
-    <h1>Additive Manufacturing Pricing Engine</h1>
-    <p>Material &bull; Machine &bull; Labor &bull; Amortization &bull; Maintenance</p>
+  <svg id="logoHdr" viewBox="0 0 185 62" width="148" height="50" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+    <defs><clipPath id="gcH"><rect x="0" y="0" width="76" height="62"></rect></clipPath></defs>
+    <g clip-path="url(#gcH)" opacity=".95">
+      <path id="gearHdr" fill="none" stroke="white" stroke-width="2.2" stroke-linejoin="round" d="M45.81,11.12L45.04,4.16L50.96,4.16L50.19,11.12L56.04,12.69L58.85,6.28L63.98,9.24L59.84,14.88L64.12,19.16L69.76,15.02L72.72,20.15L66.31,22.96L67.88,28.81L74.84,28.04L74.84,33.96L67.88,33.19L66.31,39.04L72.72,41.85L69.76,46.98L64.12,42.84L59.84,47.12L63.98,52.76L58.85,55.72L56.04,49.31L50.19,50.88L50.96,57.84L45.04,57.84L45.81,50.88L39.96,49.31L37.15,55.72L32.02,52.76L36.16,47.12L31.88,42.84L26.24,46.98L23.28,41.85L29.69,39.04L28.12,33.19L21.16,33.96L21.16,28.04L28.12,28.81L29.69,22.96L23.28,20.15L26.24,15.02L31.88,19.16L36.16,14.88L32.02,9.24L37.15,6.28L39.96,12.69Z"></path>
+      <circle cx="48" cy="31" r="7" fill="none" stroke="white" stroke-width="1.8"></circle>
+      <circle cx="48" cy="31" r="2.5" fill="white"></circle>
+      <line x1="20" y1="31" x2="58" y2="31" stroke="white" stroke-width="1" opacity=".6"></line>
+      <line x1="48" y1="7" x2="48" y2="55" stroke="white" stroke-width="1" opacity=".6"></line>
+    </g>
+    <line x1="78" y1="9" x2="78" y2="53" stroke="white" stroke-width=".8" opacity=".3"></line>
+    <text x="132" y="25" font-family="'Arial Black',Impact,sans-serif" font-size="21" font-weight="900" fill="white" text-anchor="middle">ARIC</text>
+    <text x="132" y="47" font-family="'Arial Black',Impact,sans-serif" font-size="21" font-weight="900" fill="white" text-anchor="middle">LYNN</text>
+    <text x="132" y="57" font-family="'Segoe UI',sans-serif" font-size="6" fill="#99a" text-anchor="middle" letter-spacing="1.5">3D PRINTING &amp; CONSULTING</text>
+  </svg>
+  <div style="margin-left:4px">
+    <h1>Additive Manufacturing Pricing</h1>
+    <p>Quoting &bull; Machines &bull; Maintenance &bull; Delivery</p>
+  </div>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+    <span id="hdrDate" style="font-size:.8rem;color:#8ca8c2"></span>
+    <button class="view-btn" id="view-btn" onclick="App.toggleView()" style="display:none">&#128196; Customer Quote</button>
   </div>
 </header>
 
@@ -48,317 +65,226 @@
 
   <!-- ══════════════════ NEW QUOTE TAB ══════════════════ -->
   <div id="tab-quote" class="tab-panel">
-    <div class="section-header">
-      <h2>New Quote</h2>
-      <div class="btn-group">
-        <button class="btn btn-ghost btn-sm" onclick="App.clearQuoteForm()">&#10005; Clear</button>
-        <button class="btn btn-ghost btn-sm" onclick="window.print()">&#128424; Print</button>
+
+    <!-- INTERNAL VIEW -->
+    <div class="internal-only" id="quote-internal">
+
+      <!-- Rate Settings -->
+      <div class="sec-label" style="margin-bottom:7px">Rate Settings</div>
+      <div class="rate-bar">
+        <div class="r5q">
+          <div class="qfield"><label>Machine $/hr</label><div class="q-pre"><span>$</span><input type="number" id="r_machine" value="3.50" step=".5" min="0" oninput="App.calc()"></div></div>
+          <div class="qfield"><label>Labor $/hr</label><div class="q-pre"><span>$</span><input type="number" id="r_labor" value="35.00" step="1" min="0" oninput="App.calc()"></div></div>
+          <div class="qfield"><label>Markup %</label><div class="q-suf"><span>%</span><input type="number" id="r_markup" value="20" step="1" min="0" oninput="App.calc()"></div></div>
+          <div class="qfield"><label>Failure Buffer %</label><div class="q-suf"><span>%</span><input type="number" id="r_fail" value="10" step="1" min="0" oninput="App.calc()"></div></div>
+          <div class="qfield"><label>Min Charge $</label><div class="q-pre"><span>$</span><input type="number" id="r_min" value="15.00" step="1" min="0" oninput="App.calc()"></div></div>
+        </div>
       </div>
-    </div>
 
-    <div id="no-machine-alert" class="alert alert-warning hidden">
-      <span>&#9888;</span>
-      <span>No machines configured. <a href="#" onclick="App.switchTab('machines')">Add a machine</a> first to enable full cost calculations.</span>
-    </div>
-
-    <div class="quote-layout">
-
-      <!-- LEFT: Inputs -->
-      <div>
-
-        <!-- Job Details -->
-        <div class="card" style="margin-bottom:16px">
-          <div class="card-title"><span class="icon">&#128196;</span> Job Details</div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Job Name</label>
-              <input type="text" id="q-job-name" placeholder="e.g. Bracket Assembly v2" oninput="App.liveCalc()">
-            </div>
-            <div class="form-group">
-              <label>Date</label>
-              <input type="date" id="q-date" oninput="App.liveCalc()">
-            </div>
-          </div>
-          <div class="form-group mb-0">
-            <label>Machine</label>
-            <select id="q-machine" onchange="App.onMachineSelect()">
-              <option value="">— Select a machine —</option>
+      <!-- Client & Quote Info -->
+      <div class="sec-row">
+        <div class="sec-label">Client &amp; Quote Information</div>
+      </div>
+      <div class="card" style="margin-bottom:14px;padding:14px">
+        <div class="r4q" style="margin-bottom:10px">
+          <div class="qfield"><label>Quote #</label><input type="text" id="qnum" value="001" oninput="document.getElementById('qnumDisplay').textContent=this.value;App.calc()"></div>
+          <div class="qfield"><label>Client Name</label><input type="text" id="clientName" placeholder="Jane Smith" oninput="App.calc()"></div>
+          <div class="qfield"><label>Company</label><input type="text" id="clientCo" placeholder="Acme Corp" oninput="App.calc()"></div>
+          <div class="qfield"><label>Phone</label><input type="text" id="clientPhone" placeholder="(555) 000-0000" oninput="App.calc()"></div>
+        </div>
+        <div class="r4q" style="margin-bottom:10px">
+          <div class="qfield"><label>Email</label><input type="text" id="clientEmail" placeholder="client@email.com" oninput="App.calc()"></div>
+          <div class="qfield"><label>Address</label><input type="text" id="clientAddr" placeholder="123 Main St, City, ST" oninput="App.calc()"></div>
+          <div class="qfield"><label>Valid Until</label><input type="date" id="validUntil" oninput="App.calc()"></div>
+          <div class="qfield"><label>Lead Time</label><input type="text" id="leadTime" placeholder="5&ndash;7 business days" oninput="App.calc()"></div>
+        </div>
+        <div class="r3q" style="margin-bottom:10px">
+          <div class="qfield"><label>Payment Terms</label>
+            <select id="payTerms" onchange="App.calc()">
+              <option>50% deposit, balance on delivery</option>
+              <option>100% upfront</option><option>Net 15</option><option>Net 30</option><option>COD</option>
             </select>
           </div>
-        </div>
-
-        <!-- Materials -->
-        <div class="card" style="margin-bottom:16px">
-          <div class="card-title"><span class="icon">&#9679;</span> Materials</div>
-
-          <!-- Primary -->
-          <div class="material-block">
-            <div class="material-block-title">Primary / Build Material</div>
-            <div class="form-row">
-              <div class="form-group">
-                <label>Material Type</label>
-                <select id="q-mat-preset" onchange="App.onPrimaryMatPreset()">
-                  <option value="">— Select preset —</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Custom Name (optional)</label>
-                <input type="text" id="q-mat-name" placeholder="e.g. PLA Black" oninput="App.liveCalc()">
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label>Material Cost</label>
-                <div class="input-with-unit">
-                  <input type="number" id="q-mat-cost" min="0" step="0.001" placeholder="0.000" oninput="App.liveCalc()">
-                  <select id="q-mat-cost-unit" class="unit-select" onchange="App.liveCalc()">
-                    <option value="per_g">$ / g</option>
-                    <option value="per_kg" selected>$ / kg</option>
-                    <option value="per_mL">$ / mL</option>
-                    <option value="per_L">$ / L</option>
-                    <option value="per_lb">$ / lb</option>
-                  </select>
-                </div>
-              </div>
-              <div class="form-group">
-                <label>Quantity Used</label>
-                <div class="input-with-unit">
-                  <input type="number" id="q-mat-qty" min="0" step="0.1" placeholder="0" oninput="App.liveCalc()">
-                  <span class="unit-label" id="q-mat-qty-unit">g</span>
-                </div>
-              </div>
-            </div>
+          <div class="qfield"><label>Delivery Method</label>
+            <select id="delivMethod" onchange="App.calc()">
+              <option>Ship (carrier TBD)</option><option>FedEx Ground</option><option>UPS Ground</option>
+              <option>USPS Priority</option><option>Local Pickup</option><option>Hand Delivery</option>
+            </select>
           </div>
-
-          <!-- Support toggle -->
-          <label class="toggle-support" style="margin-bottom:8px">
-            <span class="toggle-switch">
-              <input type="checkbox" id="q-support-enabled" onchange="App.onSupportToggle()">
-              <span class="toggle-track"></span>
-              <span class="toggle-thumb"></span>
-            </span>
-            Include support material
-          </label>
-
-          <!-- Support block -->
-          <div id="support-block" class="material-block hidden">
-            <div class="material-block-title" style="color:#8b5cf6">Support Material</div>
-            <div class="form-row">
-              <div class="form-group">
-                <label>Support Type</label>
-                <select id="q-sup-preset" onchange="App.onSupportPreset()">
-                  <option value="">— Select preset —</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Custom Name (optional)</label>
-                <input type="text" id="q-sup-name" placeholder="e.g. PVA White" oninput="App.liveCalc()">
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label>Support Material Cost</label>
-                <div class="input-with-unit">
-                  <input type="number" id="q-sup-cost" min="0" step="0.001" placeholder="0.000" oninput="App.liveCalc()">
-                  <select id="q-sup-cost-unit" class="unit-select" onchange="App.liveCalc()">
-                    <option value="per_g">$ / g</option>
-                    <option value="per_kg" selected>$ / kg</option>
-                    <option value="per_mL">$ / mL</option>
-                    <option value="per_L">$ / L</option>
-                    <option value="per_lb">$ / lb</option>
-                  </select>
-                </div>
-              </div>
-              <div class="form-group">
-                <label>Support Quantity</label>
-                <div class="input-with-unit">
-                  <input type="number" id="q-sup-qty" min="0" step="0.1" placeholder="0" oninput="App.liveCalc()">
-                  <span class="unit-label" id="q-sup-qty-unit">g</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <div class="qfield"><label>PO Number</label><input type="text" id="poNum" placeholder="PO-12345" oninput="App.calc()"></div>
         </div>
-
-        <!-- Time -->
-        <div class="card" style="margin-bottom:16px">
-          <div class="card-title"><span class="icon">&#9201;</span> Time</div>
-          <div class="form-row-3">
-            <div class="form-group">
-              <label>Machine Run Time</label>
-              <div class="input-with-unit">
-                <input type="number" id="q-run-time" min="0" step="0.1" placeholder="0.0" oninput="App.liveCalc()">
-                <span class="unit-label">hrs</span>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Setup Time</label>
-              <div class="input-with-unit">
-                <input type="number" id="q-setup-time" min="0" step="0.1" placeholder="0.0" oninput="App.liveCalc()">
-                <span class="unit-label">hrs</span>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Post-Processing Time</label>
-              <div class="input-with-unit">
-                <input type="number" id="q-post-time" min="0" step="0.1" placeholder="0.0" oninput="App.liveCalc()">
-                <span class="unit-label">hrs</span>
-              </div>
-            </div>
-          </div>
-          <div id="q-operator-rate-note" class="text-sm text-muted mt-8"></div>
+        <div class="qfield" style="margin-bottom:0"><label>Terms &amp; Conditions</label>
+          <textarea id="terms" rows="2" style="resize:vertical" oninput="App.calc()">Quote valid for 30 days. Final pricing may vary if geometry or quantity changes. Aric Lynn LLC is not liable for design defects in customer-supplied files. Accepted formats: STL, STEP, 3MF.</textarea>
         </div>
-
-        <!-- Additional Costs -->
-        <div class="card" style="margin-bottom:16px">
-          <div class="card-title"><span class="icon">&#128176;</span> Additional Costs</div>
-          <div class="form-row-3">
-            <div class="form-group">
-              <label>Electricity Rate</label>
-              <div class="input-with-unit">
-                <input type="number" id="q-elec-rate" min="0" step="0.001" value="0.12" oninput="App.liveCalc()">
-                <span class="unit-label">$/kWh</span>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Shipping Cost</label>
-              <div class="input-with-unit">
-                <input type="number" id="q-shipping" min="0" step="0.01" placeholder="0.00" oninput="App.liveCalc()">
-                <span class="unit-label">$</span>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Misc / Consumables</label>
-              <div class="input-with-unit">
-                <input type="number" id="q-misc" min="0" step="0.01" placeholder="0.00" oninput="App.liveCalc()">
-                <span class="unit-label">$</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Pricing / Markup -->
-        <div class="card" style="margin-bottom:16px">
-          <div class="card-title"><span class="icon">&#128200;</span> Pricing Strategy</div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Overhead %</label>
-              <div class="input-with-unit">
-                <input type="number" id="q-overhead" min="0" max="100" step="0.5" value="15" oninput="App.liveCalc()">
-                <span class="unit-label">%</span>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Profit Margin %</label>
-              <div class="input-with-unit">
-                <input type="number" id="q-margin" min="0" max="99" step="0.5" value="25" oninput="App.liveCalc()">
-                <span class="unit-label">%</span>
-              </div>
-            </div>
-          </div>
-          <div class="form-group mb-0">
-            <label>Internal Notes</label>
-            <textarea id="q-notes" rows="2" placeholder="Customer, file name, revision, etc." style="resize:vertical"></textarea>
-          </div>
-        </div>
-
-        <div class="btn-group">
-          <button class="btn btn-orange" onclick="App.saveQuote()">&#128190; Save Quote</button>
-          <button class="btn btn-ghost" onclick="App.printQuote()">&#128424; Print / Export</button>
-        </div>
-
       </div>
 
-      <!-- RIGHT: Live Breakdown -->
-      <div>
-        <div class="breakdown-panel" id="breakdown-panel">
-          <div class="breakdown-header">&#9998; Live Cost Breakdown</div>
-          <div class="breakdown-body">
+      <!-- Parts -->
+      <div class="sec-row">
+        <div class="sec-label">Parts</div>
+        <button class="btn btn-primary btn-sm" onclick="App.addPart()">&#43; Add Part</button>
+      </div>
+      <div id="partsContainer"></div>
 
-            <div class="cost-bars" id="cost-bars"></div>
-            <hr class="breakdown-divider">
+      <!-- Combined Summary -->
+      <div class="sec-row" style="margin-top:4px">
+        <div class="sec-label">Combined Quote Summary</div>
+      </div>
+      <div class="card" style="margin-bottom:14px;padding:14px">
+        <div class="r6q" style="align-items:end;margin-bottom:14px">
+          <div class="qfield" style="margin:0"><label>Shipping ($)</label><div class="q-pre"><span>$</span><input type="number" id="q_shipping" value="0" min="0" step=".5" oninput="App.calc()"></div></div>
+          <div class="qfield" style="margin:0"><label>Tax %</label><div class="q-suf"><span>%</span><input type="number" id="q_taxPct" value="0" min="0" step=".25" oninput="App.calc()"></div></div>
+          <div class="qfield" style="margin:0"><label>Discount %</label><div class="q-suf"><span>%</span><input type="number" id="q_discPct" value="0" min="0" max="100" step="1" oninput="App.calc()"></div></div>
+          <div class="qfield" style="margin:0"><label>Flat Discount ($)</label><div class="q-pre"><span>$</span><input type="number" id="q_discFlat" value="0" min="0" step="1" oninput="App.calc()"></div></div>
+          <div class="qfield" style="margin:0"><label>Rush %</label><div class="q-suf"><span>%</span><input type="number" id="q_rushPct" value="0" min="0" step="5" oninput="App.calc()"></div></div>
+          <div class="parts-count-badge"><small>Total Parts</small><span id="totalPartsQty">0</span></div>
+        </div>
 
-            <div class="breakdown-row">
-              <span class="breakdown-label">Primary Material</span>
-              <span class="breakdown-value" id="bd-mat-primary">$0.00</span>
-            </div>
-            <div class="breakdown-row" id="bd-support-row" style="display:none">
-              <span class="breakdown-label">Support Material</span>
-              <span class="breakdown-value" id="bd-mat-support">$0.00</span>
-            </div>
-            <div class="breakdown-row">
-              <span class="breakdown-label">Machine (Amortization)</span>
-              <span class="breakdown-value" id="bd-amort">$0.00</span>
-            </div>
-            <div class="breakdown-row">
-              <span class="breakdown-label sub">&#8627; per hour</span>
-              <span class="breakdown-value sub" id="bd-amort-hr">$0.0000/hr</span>
-            </div>
-            <div class="breakdown-row">
-              <span class="breakdown-label">Maintenance Allocation</span>
-              <span class="breakdown-value" id="bd-maint">$0.00</span>
-            </div>
-            <div class="breakdown-row">
-              <span class="breakdown-label sub">&#8627; per hour</span>
-              <span class="breakdown-value sub" id="bd-maint-hr">$0.0000/hr</span>
-            </div>
-            <div class="breakdown-row">
-              <span class="breakdown-label">Energy Cost</span>
-              <span class="breakdown-value" id="bd-energy">$0.00</span>
-            </div>
-            <div class="breakdown-row">
-              <span class="breakdown-label">Setup Labor</span>
-              <span class="breakdown-value" id="bd-labor-setup">$0.00</span>
-            </div>
-            <div class="breakdown-row">
-              <span class="breakdown-label">Post-Process Labor</span>
-              <span class="breakdown-value" id="bd-labor-post">$0.00</span>
-            </div>
-            <div class="breakdown-row">
-              <span class="breakdown-label">Shipping</span>
-              <span class="breakdown-value" id="bd-shipping">$0.00</span>
-            </div>
-            <div class="breakdown-row" id="bd-misc-row">
-              <span class="breakdown-label">Misc / Consumables</span>
-              <span class="breakdown-value" id="bd-misc">$0.00</span>
-            </div>
-            <div class="breakdown-row">
-              <span class="breakdown-label">Overhead (<span id="bd-overhead-pct">15</span>%)</span>
-              <span class="breakdown-value" id="bd-overhead">$0.00</span>
-            </div>
-            <hr class="breakdown-divider">
-            <div class="total-row">
-              <span>Total Cost</span>
-              <span id="bd-total-cost">$0.00</span>
-            </div>
-            <div class="breakdown-row">
-              <span class="breakdown-label">Profit (<span id="bd-margin-pct">25</span>%)</span>
-              <span class="breakdown-value text-green" id="bd-profit">$0.00</span>
-            </div>
+        <div class="chart-wrap no-print" id="chartWrap">
+          <div style="font-size:.7rem;color:var(--muted);margin-bottom:6px;letter-spacing:1px;text-transform:uppercase;font-weight:700;">
+            Per-Part Cost Curve &nbsp;<span style="color:var(--accent2)">&#9632;</span> Production &nbsp;<span style="color:var(--accent)">&#9632;</span> Customer Price
+          </div>
+          <svg id="chart" viewBox="0 0 700 155" xmlns="http://www.w3.org/2000/svg" style="height:155px;width:100%;display:block"></svg>
+        </div>
 
-            <div class="price-row">
-              <div>
-                <div class="price-label">Quoted Price</div>
-                <div class="price-sub" id="bd-margin-actual"></div>
-              </div>
-              <div style="text-align:right">
-                <div class="price-amount" id="bd-selling-price">$0.00</div>
-              </div>
+        <div class="res-grid">
+          <div class="cost-box">
+            <div style="font-size:.66rem;letter-spacing:2px;text-transform:uppercase;color:#9ab;margin-bottom:9px;font-weight:700">Production Cost Breakdown</div>
+            <div id="partBreakdownLines"></div>
+            <div class="sep"></div>
+            <div class="ln"><span class="lb">Shipping</span><span class="vl" id="b_ship">$0.00</span></div>
+            <div class="sep"></div>
+            <div class="ln"><span class="lb">Total Production</span><span class="vl big" id="b_total">$0.00</span></div>
+            <div class="ln" style="margin-top:3px"><span class="lb">Per-part avg</span><span class="vl" id="b_perpart">—</span></div>
+          </div>
+          <div class="cust-box">
+            <div style="font-size:.66rem;letter-spacing:2px;text-transform:uppercase;color:#9cf;margin-bottom:10px;font-weight:700">Customer Quote</div>
+            <div class="pm" id="c_total">$0.00</div>
+            <div class="ps">Total &middot; <span id="c_qty">0</span> parts across <span id="c_partCount">0</span> line items</div>
+            <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <div><div style="font-size:.78rem;color:#9cf">Markup</div><div style="font-weight:700;font-size:.95rem" id="c_markup">$0.00</div></div>
+              <div><div style="font-size:.78rem;color:#f87">Discount</div><div style="font-weight:700;font-size:.95rem" id="c_discount">-$0.00</div></div>
+              <div><div style="font-size:.78rem;color:#9cf">Tax</div><div style="font-weight:700;font-size:.95rem" id="c_tax">$0.00</div></div>
+              <div><div style="font-size:.78rem;color:#9cf">Per-part avg</div><div style="font-weight:700;font-size:.95rem" id="c_perpart">—</div></div>
             </div>
-
+            <div style="margin-top:10px;font-size:.82rem;color:#9cf">Gross margin: <strong id="c_margin">0.0%</strong></div>
+            <div class="margin-bar"><div class="margin-fill" id="c_mbar" style="width:0%"></div></div>
           </div>
         </div>
-
-        <!-- Machine Rate Info -->
-        <div class="card mt-16" id="machine-rate-card" style="display:none">
-          <div class="card-title"><span class="icon">&#9881;</span> Machine Rates</div>
-          <div id="machine-rate-info"></div>
-        </div>
-
       </div>
 
+      <!-- Company Info -->
+      <details class="co-info no-print">
+        <summary>&#9881; Company Contact Info (appears on customer quote)</summary>
+        <div class="co-bd" style="padding-top:10px">
+          <div class="r4q">
+            <div class="qfield"><label>Phone</label><input type="text" id="coPhone" value="(571) 505-7657" oninput="App.syncCo()"></div>
+            <div class="qfield"><label>Email</label><input type="text" id="coEmail" value="rogersr@ariclynn.com" oninput="App.syncCo()"></div>
+            <div class="qfield"><label>Website</label><input type="text" id="coWebsite" value="www.ariclynn.com" oninput="App.syncCo()"></div>
+            <div class="qfield"><label>Address</label><input type="text" id="coAddr" value="11033 Wooldridge Dr, Manassas, VA 20111" oninput="App.syncCo()"></div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Actions -->
+      <div class="btn-group no-print" style="margin-top:14px">
+        <button class="btn btn-orange" onclick="App.saveQuote()">&#128190; Save Quote</button>
+        <button class="btn btn-primary" onclick="window.print()">&#128424; Print Internal</button>
+        <button class="btn btn-ghost" onclick="App.copyQuoteText()">&#128203; Copy Text</button>
+        <button class="btn btn-ghost" onclick="App.resetQuote()">&#8635; New Quote</button>
+      </div>
+      <p class="no-print" style="font-size:.7rem;color:var(--muted);margin-top:8px;text-align:center">Switch to Customer Quote View &rarr; Print to generate a client PDF.</p>
+
+    </div><!-- /.internal-only -->
+
+    <!-- CUSTOMER QUOTE VIEW -->
+    <div class="cq-page customer-only">
+      <div class="cq-head">
+        <div>
+          <svg id="logoCQ" viewBox="0 0 210 72" width="210" height="72" xmlns="http://www.w3.org/2000/svg">
+            <rect x="1.5" y="1.5" width="207" height="69" rx="7" fill="#0a0a0a" stroke="white" stroke-width="2.5"></rect>
+            <defs><clipPath id="gcCQ"><rect x="0" y="0" width="82" height="72"></rect></clipPath></defs>
+            <g clip-path="url(#gcCQ)">
+              <path id="gearCQ" fill="none" stroke="white" stroke-width="2.4" stroke-linejoin="round" d="M51.59,14.13L50.71,6.18L57.29,6.18L56.41,14.13L62.84,15.86L66.06,8.53L71.76,11.82L67.02,18.27L71.73,22.98L78.18,18.24L81.47,23.94L74.14,27.16L75.87,33.59L83.82,32.71L83.82,39.29L75.87,38.41L74.14,44.84L81.47,48.06L78.18,53.76L71.73,49.02L67.02,53.73L71.76,60.18L66.06,63.47L62.84,56.14L56.41,57.87L57.29,65.82L50.71,65.82L51.59,57.87L45.16,56.14L41.94,63.47L36.24,60.18L40.98,53.73L36.27,49.02L29.82,53.76L26.53,48.06L33.86,44.84L32.13,38.41L24.18,39.29L24.18,32.71L32.13,33.59L33.86,27.16L26.53,23.94L29.82,18.24L36.27,22.98L40.98,18.27L36.24,11.82L41.94,8.53L45.16,15.86Z"></path>
+              <circle cx="54" cy="36" r="8" fill="none" stroke="white" stroke-width="1.8"></circle>
+              <circle cx="54" cy="36" r="2.8" fill="white"></circle>
+              <line x1="24" y1="36" x2="65" y2="36" stroke="white" stroke-width="1.1" opacity=".6"></line>
+              <line x1="54" y1="9" x2="54" y2="63" stroke="white" stroke-width="1.1" opacity=".6"></line>
+            </g>
+            <line x1="88" y1="12" x2="88" y2="60" stroke="white" stroke-width=".8" opacity=".35"></line>
+            <text x="152" y="30" font-family="'Arial Black',Impact,sans-serif" font-size="26" font-weight="900" fill="white" text-anchor="middle">ARIC</text>
+            <text x="152" y="58" font-family="'Arial Black',Impact,sans-serif" font-size="26" font-weight="900" fill="white" text-anchor="middle">LYNN</text>
+            <text x="152" y="68" font-family="'Segoe UI',sans-serif" font-size="6.5" fill="#99a" text-anchor="middle" letter-spacing="1.5">3D PRINTING &amp; CONSULTING</text>
+          </svg>
+        </div>
+        <div style="text-align:right;font-size:.82rem;color:#ccd;line-height:1.9" id="cq_contact">(571) 505-7657<br>rogersr@ariclynn.com<br>www.ariclynn.com<br>11033 Wooldridge Dr, Manassas, VA 20111</div>
+      </div>
+      <div class="cq-accent"></div>
+      <div class="cq-body">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+          <div>
+            <div style="font-size:1.55rem;font-weight:800;color:var(--brand);letter-spacing:1px">QUOTATION</div>
+            <div style="font-size:.82rem;color:var(--muted);margin-top:2px">Quote # <strong id="cq_qnum">001</strong> &nbsp;&middot;&nbsp; PO: <span id="cq_po">&mdash;</span></div>
+          </div>
+          <div style="text-align:right;font-size:.82rem;color:var(--muted);line-height:1.9">
+            <div>Date: <strong id="cq_date"></strong></div>
+            <div>Valid Until: <strong id="cq_valid"></strong></div>
+          </div>
+        </div>
+        <div class="cq-meta">
+          <div class="cq-mc"><h4>Prepared By</h4><p><strong>Aric Lynn LLC</strong><br><span id="cq_coInline" style="color:var(--muted)">(571) 505-7657 &middot; rogersr@ariclynn.com &middot; www.ariclynn.com &middot; 11033 Wooldridge Dr, Manassas, VA 20111</span></p></div>
+          <div class="cq-mc"><h4>Prepared For</h4><p id="cq_client" style="color:var(--muted)">&mdash;</p></div>
+        </div>
+        <div class="cq-sec">Line Items</div>
+        <table class="cq-line-table">
+          <thead><tr><th style="text-align:left">Part / Description</th><th>Process &amp; Material</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+          <tbody id="cq_lines"></tbody>
+        </table>
+        <div class="cq-total">
+          <div class="cq-total-lines">
+            <div style="display:flex;gap:24px;flex-wrap:wrap">
+              <div><div class="tl">Subtotal</div><div class="tv" id="cq_subtotal">&mdash;</div></div>
+              <div><div class="tl">Shipping</div><div class="tv" id="cq_ship">&mdash;</div></div>
+              <div><div class="tl">Tax</div><div class="tv" id="cq_tax">&mdash;</div></div>
+              <div><div class="tl">Discount</div><div class="tv" id="cq_disc" style="color:#f87">&mdash;</div></div>
+            </div>
+          </div>
+          <div>
+            <div class="cq-grand-sub">Grand Total</div>
+            <div class="cq-grand-val" id="cq_grand">&mdash;</div>
+            <div class="cq-grand-sub" id="cq_perpart2"></div>
+          </div>
+        </div>
+        <div class="cq-sec">Terms</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:9px 12px">
+            <div style="font-size:.64rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:3px">Lead Time</div>
+            <div style="font-size:.9rem;font-weight:600" id="cq_lead">&mdash;</div>
+          </div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:9px 12px">
+            <div style="font-size:.64rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:3px">Payment</div>
+            <div style="font-size:.9rem;font-weight:600" id="cq_pay">&mdash;</div>
+          </div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:9px 12px">
+            <div style="font-size:.64rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:3px">Delivery</div>
+            <div style="font-size:.9rem;font-weight:600" id="cq_deliv">&mdash;</div>
+          </div>
+        </div>
+        <div class="cq-terms" id="cq_terms"></div>
+        <div class="cq-sign">
+          <div><div style="height:38px;border-bottom:1px solid #aaa;margin-bottom:5px"></div><div class="cq-sign-line">Authorized Signature &mdash; Aric Lynn LLC</div></div>
+          <div><div style="height:38px;border-bottom:1px solid #aaa;margin-bottom:5px"></div><div class="cq-sign-line">Customer Acceptance &amp; Date</div></div>
+        </div>
+      </div>
+      <div class="cq-footer">Thank you for your business &mdash; Aric Lynn LLC &middot; www.ariclynn.com &middot; (571) 505-7657</div>
     </div>
-  </div>
+
+    <!-- CQ Back Button -->
+    <div class="customer-only no-print" style="text-align:center;padding:12px">
+      <button class="btn btn-ghost btn-sm" onclick="App.toggleView()">&larr; Back to Internal View</button>
+      <button class="btn btn-orange btn-sm" onclick="window.print()" style="margin-left:8px">&#128424; Print / Save PDF</button>
+    </div>
+
+  </div><!-- /#tab-quote -->
 
   <!-- ══════════════════ MAINTENANCE TAB ══════════════════ -->
   <div id="tab-maintenance" class="tab-panel">
